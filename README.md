@@ -11,10 +11,10 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 배포 | **GitHub Pages** — https://aaa2511990.github.io/hotpick-radar/ |
+| 배포 | **Cloudflare Pages (무료)** — https://hotpick-radar.pages.dev/ |
 | 상품 데이터 | **12종** (4개 카테고리 × 3종), 가격은 2026-12-16 확인값 |
 | 화면 | 모바일 390×844 검증 (탭 전환·검색·링크 대기 상태 정상, 콘솔 에러 0) |
-| 제휴 링크 | **8/12 연결됨** (1~8번) — 9~12번은 `affiliateUrl`만 채우면 즉시 활성 |
+| 제휴 링크 | **12/12 연결됨** — 모두 `link.coupang.com/a/...` 단축 링크 |
 | 애드센스 | 미연동 (승인 후 `index.html` 주석 슬롯 사용) |
 | Analytics | 미연동 (배포 후 주석 슬롯 사용) |
 
@@ -84,8 +84,10 @@ python3 -m http.server 8080
 
 ## 배포
 
-GitHub Pages로 배포되어 있습니다. 주소는 https://aaa2511990.github.io/hotpick-radar/ 이고, `main` 브랜치 루트를 그대로 서비스합니다.
-`main`에 push하면 1분 안에 자동 반영됩니다.
+**Cloudflare Pages 무료 플랜**으로 배포되어 있습니다. 주소는 https://hotpick-radar.pages.dev/ 이고, `aaa2511990/hotpick-radar` 레포의 `main` 브랜치 루트를 그대로 서비스합니다(Framework preset None, Build command 없음, Build output directory `/`).
+`main`에 push하면 Cloudflare가 자동으로 다시 배포합니다(보통 1분 이내).
+
+> 예전 GitHub Pages 주소(https://aaa2511990.github.io/hotpick-radar/)는 제휴 링크 사이트를 GitHub Pages 약관이 허용하지 않아 Cloudflare Pages로 옮겼습니다.
 
 ```bash
 git add . && git commit -m "..." && git push
