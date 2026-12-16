@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E8452C">
+<title>핫픽 레이더 주소 이전 안내</title>
+<meta name="description" content="핫픽 레이더가 새 주소 https://hotpick-radar.pages.dev/ 로 이전했습니다.">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="3; url=https://hotpick-radar.pages.dev/">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #fff8f6;
+    color: #1f1b1a;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+                 "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border: 1px solid #f0dcd6;
+    border-radius: 16px;
+    padding: 32px 24px 28px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(232, 69, 44, 0.08);
+  }
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: #fdece8;
+    color: #e8452c;
+    font-size: 24px;
+    line-height: 1;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0 0 20px;
+    font-size: 15px;
+    color: #4a403e;
+  }
+  .go {
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #e8452c;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .go:active { background: #c9351f; }
+  .go:focus-visible { outline: 3px solid #1f1b1a; outline-offset: 2px; }
+  .url {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: #7a6c69;
+    word-break: break-all;
+  }
+  .note {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: #7a6c69;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #14100f; color: #f4efed; }
+    main { background: #1e1918; border-color: #332b29; box-shadow: none; }
+    .mark { background: #3a2420; }
+    p, .url, .note { color: #c4b7b4; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:focus-within { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <span class="mark" aria-hidden="true">◎</span>
+  <h1>핫픽 레이더 주소 이전 안내</h1>
+  <p>핫픽 레이더가 더 안정적인 서비스 운영을 위해 새 주소로 이전했습니다.</p>
+  <a class="go" href="https://hotpick-radar.pages.dev/">새 주소로 이동하기</a>
+  <p class="url">hotpick-radar.pages.dev</p>
+  <p class="note">잠시 후 자동으로 이동합니다. 이동되지 않으면 위 버튼을 눌러 주세요.</p>
+</main>
+<script>
+  // 3초 뒤 자동 이동 (뒤로 가기로 안내 화면에 갇히지 않도록 replace 사용)
+  setTimeout(function () {
+    window.location.replace("https://hotpick-radar.pages.dev/");
+  }, 3000);
+</script>
+</body>
+</html>
