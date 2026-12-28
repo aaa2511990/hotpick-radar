@@ -2,7 +2,7 @@
   "siteName": "HotPick Radar",
   "tagline": "오늘의 인기템",
   "updatedAt": "2026-12-28",
-  "priceBasis": "신규 10종: 2026-12-28 대표 확인가(쿠팡 단축 링크) · 기존 12종: 2026-12-16 rankingbox.kr(쿠팡 파트너스 API) 기록값",
+  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 13종 · 기존 12종: 2026-12-16 rankingbox.kr(쿠팡 파트너스 API) 기록값 · 펩시제로: 2026-11-03 기록 참고가",
   "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
   "bundle": {
     "emoji": "🍲",
@@ -66,15 +66,15 @@
       "items": [
         {
           "id": "grocery-samho-eomuk",
-          "label": "삼호어묵 240g"
+          "label": "삼호어묵 바른사각 240g"
         },
         {
           "id": "grocery-sweet-potato",
-          "label": "햇꿀고구마 1.5kg"
+          "label": "햇 꿀고구마 1.5kg"
         },
         {
           "id": "grocery-pepsi-zero",
-          "label": "펩시제로 12개"
+          "label": "제로슈거 라임 12개"
         }
       ]
     },
@@ -82,17 +82,17 @@
       "id": "stock-up",
       "emoji": "☕",
       "title": "쟁여두기·사무실 세트",
-      "reason": "맥심 330개입·신라면 20개·키친타월, 떨어지기 전에 한 번에 채우는 대용량",
+      "reason": "모카씨엔티 330개입·신라면 30개·키친타월, 떨어지기 전에 한 번에 채우는 대용량",
       "timingBadge": "대용량 · 배송비 절약",
       "tone": "bulk",
       "items": [
         {
           "id": "grocery-coffee-mix",
-          "label": "맥심 330개입"
+          "label": "모카씨엔티 330개입"
         },
         {
           "id": "grocery-shin-ramen",
-          "label": "신라면 20개"
+          "label": "신라면 30개"
         },
         {
           "id": "living-kitchen-towel",
@@ -173,7 +173,7 @@
       "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
       "sourceRank": "쿠팡 인기 상품 (최근 한 달 7만+ 구매)",
       "searchKeyword": "설향 딸기 중과 500g",
-      "affiliateUrl": "https://link.coupang.com/a/jQJ6HKqmvB",
+      "affiliateUrl": "https://link.coupang.com/a/jQKd6y0VS8",
       "checkedAt": "2026-12-28"
     },
     {
@@ -187,7 +187,7 @@
       "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
       "sourceRank": "쿠팡 인기 상품 (최근 한 달 5만+ 구매)",
       "searchKeyword": "곰곰 고당도 감귤 1kg",
-      "affiliateUrl": "https://link.coupang.com/a/jQJ8RDHnum",
+      "affiliateUrl": "https://link.coupang.com/a/jQKcm7Qcs8",
       "checkedAt": "2026-12-28"
     },
     {
@@ -201,7 +201,7 @@
       "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
       "sourceRank": "쿠팡 인기 상품 (최근 한 달 2만+ 구매)",
       "searchKeyword": "곰곰 우리쌀 떡국떡 1kg",
-      "affiliateUrl": "https://link.coupang.com/a/jQKaFGBzIy",
+      "affiliateUrl": "https://link.coupang.com/a/jQJ8RDHnum",
       "checkedAt": "2026-12-28"
     },
     {
@@ -215,7 +215,7 @@
       "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
       "sourceRank": "쿠팡 인기 상품 (최근 한 달 2만+ 구매)",
       "searchKeyword": "비비고 왕교자 1.715kg",
-      "affiliateUrl": "https://link.coupang.com/a/jQKcm7Qcs8",
+      "affiliateUrl": "https://link.coupang.com/a/jQKaFGBzIy",
       "checkedAt": "2026-12-28"
     },
     {
@@ -229,7 +229,7 @@
       "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
       "sourceRank": "쿠팡 인기 상품 (최근 한 달 1만+ 구매)",
       "searchKeyword": "비비고 사골곰탕 500g 6개",
-      "affiliateUrl": "https://link.coupang.com/a/jQKd6y0VS8",
+      "affiliateUrl": "https://link.coupang.com/a/jQJ6HKqmvB",
       "checkedAt": "2026-12-28"
     },
     {
@@ -250,13 +250,13 @@
       "id": "grocery-coffee-mix",
       "category": "grocery",
       "order": 2,
-      "name": "맥심 모카골드 마일드 커피믹스 330개입",
-      "point": "330개입 대용량 · 모카골드 마일드",
+      "name": "모카씨엔티 골드 마일드 커피믹스 12g 330개입",
+      "point": "330개입 대용량 · 모카씨엔티 골드 마일드",
       "badge": "랭킹 2위",
       "price": 36240,
       "priceNote": "12/28 확인가 · 오늘 실가 기준",
       "sourceRank": "쿠팡 장보기 실가 2위 (2026-12-28)",
-      "searchKeyword": "맥심 모카골드 마일드 커피믹스 330개입",
+      "searchKeyword": "모카씨엔티 골드 마일드 커피믹스 12g 330개입",
       "affiliateUrl": "https://link.coupang.com/a/jQJFI4wPgy",
       "checkedAt": "2026-12-28"
     },
@@ -264,13 +264,13 @@
       "id": "grocery-shin-ramen",
       "category": "grocery",
       "order": 3,
-      "name": "농심 신라면 120g 20개",
-      "point": "120g 20개 묶음 · 농심 신라면",
+      "name": "농심 신라면 120g 30개",
+      "point": "120g 30개 묶음 · 농심 신라면",
       "badge": "랭킹 3위",
-      "price": 14940,
+      "price": 22180,
       "priceNote": "12/28 확인가 · 오늘 실가 기준",
       "sourceRank": "쿠팡 장보기 실가 3위 (2026-12-28)",
-      "searchKeyword": "농심 신라면 120g 20개",
+      "searchKeyword": "농심 신라면 120g 30개",
       "affiliateUrl": "https://link.coupang.com/a/jQJLWGYtky",
       "checkedAt": "2026-12-28"
     },
@@ -278,13 +278,13 @@
       "id": "grocery-gas-hwal",
       "category": "grocery",
       "order": 4,
-      "name": "동화약품 부채표 까스활 75ml 20개",
-      "point": "75ml 20개 · 부채표 까스활",
+      "name": "동화약품 소다활 제로 탄산음료 매실맛 500ml 24개",
+      "point": "500ml 24개 · 소다활 제로 매실맛",
       "badge": "랭킹 4위",
-      "price": 15480,
+      "price": 20600,
       "priceNote": "12/28 확인가 · 오늘 실가 기준",
       "sourceRank": "쿠팡 장보기 실가 4위 (2026-12-28)",
-      "searchKeyword": "동화약품 부채표 까스활 75ml 20개",
+      "searchKeyword": "동화약품 소다활 제로 탄산음료 매실맛 500ml 24개",
       "affiliateUrl": "https://link.coupang.com/a/jQJPV4iugC",
       "checkedAt": "2026-12-28"
     },
@@ -488,13 +488,13 @@
       "id": "grocery-samho-eomuk",
       "category": "grocery",
       "order": 6,
-      "name": "삼호어묵 부산어묵 240g",
+      "name": "삼호어묵 부산어묵 바른사각 240g",
       "point": "겨울 어묵탕·반찬 인기템 · 240g",
       "badge": "장보기 인기",
-      "price": null,
-      "priceNote": "12/28 등록 · 실시간 가격은 쿠팡에서 확인",
+      "price": 1440,
+      "priceNote": "12/28 확인가 · lowchart.com 실확인 가격",
       "sourceRank": "대표 직접 선정 (2026-12-28)",
-      "searchKeyword": "삼호어묵 부산어묵 240g",
+      "searchKeyword": "삼호어묵 부산어묵 바른사각 240g",
       "affiliateUrl": "https://link.coupang.com/a/jQK8cKNhq8",
       "checkedAt": "2026-12-28"
     },
@@ -502,13 +502,13 @@
       "id": "grocery-sweet-potato",
       "category": "grocery",
       "order": 7,
-      "name": "국내산 햇꿀고구마 1.5kg",
+      "name": "국내산 햇 꿀고구마 1.5kg",
       "point": "겨울 간식 1등 · 국내산 1.5kg",
       "badge": "겨울 간식",
-      "price": null,
-      "priceNote": "12/28 등록 · 실시간 가격은 쿠팡에서 확인",
+      "price": 7990,
+      "priceNote": "12/28 확인가 · lowchart.com 실확인 가격",
       "sourceRank": "대표 직접 선정 (2026-12-28)",
-      "searchKeyword": "국내산 햇꿀고구마 1.5kg",
+      "searchKeyword": "국내산 햇 꿀고구마 1.5kg",
       "affiliateUrl": "https://link.coupang.com/a/jQLlB3skHA",
       "checkedAt": "2026-12-28"
     },
@@ -516,15 +516,15 @@
       "id": "grocery-pepsi-zero",
       "category": "grocery",
       "order": 8,
-      "name": "펩시제로 라임 1.25L, 12개",
+      "name": "펩시 콜라 제로슈거 라임향 1.25L, 12개",
       "point": "대용량 제로 탄산 · 1.25L × 12입",
       "badge": "대용량 특가",
-      "price": null,
-      "priceNote": "12/28 등록 · 실시간 가격은 쿠팡에서 확인",
+      "price": 18680,
+      "priceNote": "11/3 기록 참고가 · 변동 가능",
       "sourceRank": "대표 직접 선정 (2026-12-28)",
-      "searchKeyword": "펩시제로 라임 1.25L 12개",
+      "searchKeyword": "펩시 콜라 제로슈거 라임향 1.25L 12개",
       "affiliateUrl": "https://link.coupang.com/a/jQLGJWNIw8",
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-11-03"
     }
   ]
 }

@@ -12,11 +12,12 @@
 | 항목 | 상태 |
 | --- | --- |
 | 배포 | **Cloudflare Pages (무료)** — https://hotpick-radar.pages.dev/ |
-| 상품 데이터 | **22종** (6개 카테고리: 새해·떡국 5 · 장보기·생필품 5 · 겨울·한파 3 · 생활·주방 3 · 소형가전 3 · 연말·홈트 3) — 신규 10종 2026-12-28 확인가, 기존 12종 2026-12-16 기록가 |
+| 상품 데이터 | **25종** (6개 카테고리: 새해·떡국 5 · 장보기·생필품 8 · 겨울·한파 3 · 생활·주방 3 · 소형가전 3 · 연말·홈트 3) — 2026-12-28 교정·확인가, 기존 12종 2026-12-16 기록가 |
 | 화면 | 모바일 390×844·데스크톱 1280×800 검증 (7개 탭·검색·링크 정상, 콘솔 에러 0) |
-| 제휴 링크 | **22/22 연결됨** — 모두 `link.coupang.com/a/...` 단축 링크 |
+| 제휴 링크 | **25/25 연결됨(중복 0)** — 모두 `link.coupang.com/a/...` 단축 링크, 2026-12-28 `trac_ctag` 상품 ID 전수 대조 완료 |
+| 자체 카운터 | Cloudflare Pages Functions(`/api/event`, `/api/stats`) + KV `HOTPICK_EVENTS` — 방문·`?ref=`·상품/꿀조합 클릭 집계 |
 | 애드센스 | 미연동 (승인 후 `index.html` 주석 슬롯 사용) |
-| Analytics | 미연동 (배포 후 주석 슬롯 사용) |
+| Analytics | 미연동 (자체 카운터로 대체) |
 
 ## 파일 구성
 
@@ -24,8 +25,15 @@
 hotpick-radar/
 ├── index.html               화면 골격 + 애드센스·Analytics 주석 슬롯
 ├── styles.css               모바일 우선, 고대비, 심플 (390px 기준)
-├── app.js                   탭·검색·카드 렌더 (의존성 없음)
-├── data/items.json          ★ 상품 22종 데이터 (여기만 고치면 사이트가 바뀝니다)
+├── app.js                   탭·검색·카드 렌더 + 카운터 전송(의존성 없음)
+├── data/items.json          ★ 상품 25종 데이터 (여기만 고치면 사이트가 바뀝니다)
+├── functions/
+│   ├── _lib/counter.js      카운터 공용 유틸 (라우팅 안 됨)
+│   └── api/
+│       ├── event.js         POST /api/event — visit · product_click · combo_click 기록
+│       └── stats.js         GET  /api/stats?days=7 — 공개 집계 JSON
+├── tests/counter.test.mjs   Mock KV 로컬 테스트 (node --test)
+├── package.json             type: module + npm test
 ├── vercel.json              정적 배포 설정 (data/items.json 캐시 헤더)
 ├── COUPANG_LINKS_TODO.md    쿠파스 단축 링크 12개 요청서
 ├── MUSE_PROMPT.md           첫 홍보 쇼츠(9:16, 10~15초) 프롬프트
@@ -82,6 +90,48 @@ python3 -m http.server 8080
 `COUPANG_LINKS_TODO.md`의 12개 상품을 쿠파스(쿠팡 파트너스 앱/웹)에서 검색해 `link.coupang.com/a/...` 단축 링크를 뽑고, 같은 표의 오른쪽 칸에 붙여 주시면 됩니다.
 링크를 `data/items.json`의 `affiliateUrl`에 넣고 저장하면 그 상품부터 바로 `🛒 쿠팡에서 최저가 보기 ↗`로 열립니다.
 
+## 자체 카운터 (Cloudflare Pages Functions + KV, 0원)
+
+- `POST /api/event` — 본문 `{ event, ref?, sid? }`:
+  - `visit`: 페이지 1회 진입(`sessionStorage`로 새로고침 중복 방지 + 서버 `sid` 24시간 중복 방지), `?ref=` → `utm_source=` 순으로 정규화(영문/숫자/`_`/`-` 1~24자, 없으면 `direct`), 빈 UA·봇 UA 제외
+  - `product_click`: `{ event, id, category, ref }`
+  - `combo_click`: `{ event, comboId, itemId?, ref }`
+  - KV `day:YYYY-MM-DD`(KST)에 `{ total, clicks, refs, products, combos, categories, clickRefs, updatedAt }` 누적(키 단위 직렬화 read-modify-write, 180일 보관)
+  - KV 미바인딩·저장 실패여도 `200 { ok:false, reason }` — 사이트·링크 이동은 절대 막지 않음
+  - 개인정보(IP·UA 원문·쿠키·경로) 저장 0. UA는 봇 필터에만 쓰고 버림
+- `GET /api/stats?days=7` — `days` 1~30(기본 7). 응답 예시:
+
+```json
+{
+  "ok": true, "kvBound": true, "days": 7,
+  "from": "2026-12-22", "to": "2026-12-28", "generatedAt": "2026-12-28T12:00:00.000Z",
+  "totalVisits": 12, "totalClicks": 5, "productClicks": 4, "comboClicks": 1,
+  "byRef": { "threads": 9, "direct": 3 },
+  "clicksByRef": { "threads": 4, "direct": 1 },
+  "byCategory": { "newyear": 3, "winter": 1 },
+  "topProducts": [ { "id": "newyear-tteokguk", "name": "곰곰 우리쌀 떡국떡 1kg", "category": "newyear", "clicks": 2 } ],
+  "topCombos": [ { "id": "newyear-table", "title": "새해 떡국 한 상", "clicks": 1 } ],
+  "daily": [ { "date": "2026-12-22", "visits": 0, "clicks": 0, "productClicks": 0, "comboClicks": 0 } ]
+}
+```
+
+- 환경변수 `STATS_KEY`가 **설정된 경우에만** `Authorization: Bearer <key>` 또는 `?key=<key>`를 검증합니다. 미설정이면 익명 합계만 공개(대시보드가 그대로 GET).
+- KV 미바인딩이어도 `200 { ok:false, reason:"kv_not_bound", kvBound:false, ...0값 }`을 돌려줍니다.
+
+### Cloudflare에서 KV 바인딩 1분 안내
+
+1. https://dash.cloudflare.com → 왼쪽 **Storage & Databases → KV** → **Create a namespace** → 이름 `hotpick-events` → **Add**.
+2. 왼쪽 **Workers & Pages → hotpick-radar** → **Settings → Bindings** → **Add** → **KV namespace**.
+3. **Variable name** `HOTPICK_EVENTS` 입력, KV namespace는 `hotpick-events` 선택 → Production·Preview 모두 **Save**.
+4. **Deployments** 탭 → 최신 배포 `…` → **Retry deployment** → 1분 뒤 `https://hotpick-radar.pages.dev/api/stats?days=7`에서 `"kvBound": true` 확인.
+
+### 로컬 테스트
+
+```bash
+cd hotpick-radar
+node --test tests/
+```
+
 ## 배포
 
 **Cloudflare Pages 무료 플랜**으로 배포되어 있습니다. 주소는 https://hotpick-radar.pages.dev/ 이고, `aaa2511990/hotpick-radar` 레포의 `main` 브랜치 루트를 그대로 서비스합니다(Framework preset None, Build command 없음, Build output directory `/`).
@@ -99,7 +149,9 @@ Vercel로도 올릴 수 있습니다: Framework Preset **Other**, Build Command 
 
 - [x] 쿠파스 단축 링크 1~8번 → `affiliateUrl` 채우기 (2026-12-16)
 - [x] GitHub `aaa2511990/hotpick-radar` 생성 + GitHub Pages 배포 (2026-12-16)
-- [ ] 쿠파스 단축 링크 9~12번 채우기
+- [x] 쿠파스 단축 링크 25종 전수 교정·`trac_ctag` 대조 (2026-12-28)
+- [x] 자체 카운터(`/api/event`·`/api/stats`) + Mock KV 테스트 (2026-12-28)
+- [ ] Cloudflare 대시보드에서 KV `HOTPICK_EVENTS` 바인딩 (대표님 1분)
+- [ ] `promo-dashboard`에 `GET https://hotpick-radar.pages.dev/api/stats?days=7` 연결
 - [ ] 애드센스 승인 후 슬롯 활성화 (정적 사이트는 승인까지 콘텐츠가 더 필요할 수 있음)
-- [ ] Vercel Analytics 스크립트 주석 해제 후 유입·클릭 집계
 - [ ] 2주 뒤 가격·순위 갱신 (K뷰티레이더처럼 주 2회 예약 실행으로 돌리면 토큰을 아낌)

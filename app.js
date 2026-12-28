@@ -54,6 +54,76 @@
     q: document.getElementById("q")
   };
 
+  /* ── 0원 자체 카운터 (Cloudflare Pages Functions + KV): 실패해도 화면·링크 이동을 절대 지연·차단하지 않는다 ── */
+  var REF_KEY = "hpr_ref";
+  var SID_KEY = "hpr_sid";
+  var VISIT_SENT_KEY = "hpr_visit_sent";
+
+  function sessionGet(k) { try { return sessionStorage.getItem(k) || ""; } catch (_) { return ""; } }
+  function sessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch (_) {} }
+  function cleanRef(v) {
+    var s = String(v == null ? "" : v).trim().toLowerCase();
+    return /^[a-z0-9_-]{1,24}$/.test(s) ? s : "";
+  }
+  function currentRef() {
+    var saved = sessionGet(REF_KEY);
+    if (saved) return saved;
+    var fromUrl = "";
+    try {
+      var q = new URLSearchParams(location.search || "");
+      fromUrl = cleanRef(q.get("ref")) || cleanRef(q.get("utm_source"));
+    } catch (_) {}
+    if (fromUrl) { sessionSet(REF_KEY, fromUrl); return fromUrl; }
+    return "direct";
+  }
+  function sessionId() {
+    var sid = sessionGet(SID_KEY);
+    if (sid) return sid;
+    sid = "";
+    try {
+      if (window.crypto && crypto.randomUUID) sid = crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+    } catch (_) {}
+    if (!sid) sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    sid = String(sid).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+    sessionSet(SID_KEY, sid);
+    return sid;
+  }
+  function sendCounterEvent(payload) {
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        var blob = new Blob([body], { type: "application/json" });
+        if (navigator.sendBeacon("/api/event", blob)) return;
+      }
+    } catch (_) {}
+    try {
+      fetch("/api/event", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(function () {});
+    } catch (_) {}
+  }
+  function trackVisit() {
+    try {
+      if (sessionGet(VISIT_SENT_KEY)) return;
+      sessionSet(VISIT_SENT_KEY, "1");
+      sendCounterEvent({ event: "visit", ref: currentRef(), sid: sessionId() });
+    } catch (_) {}
+  }
+  function trackProductClick(item) {
+    try {
+      sendCounterEvent({ event: "product_click", id: item.id, category: item.category, ref: currentRef() });
+    } catch (_) {}
+  }
+  function trackComboClick(comboId, itemId) {
+    try {
+      sendCounterEvent({ event: "combo_click", comboId: comboId, itemId: itemId || "", ref: currentRef() });
+    } catch (_) {}
+  }
+  trackVisit();
+
   function won(n) { return Number(n).toLocaleString("ko-KR"); }
   function daysSince(iso) {
     var p = String(iso).split("-");
@@ -166,6 +236,8 @@
     a.className = "cta"; a.href = item.affiliateUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
     a.innerHTML = "쿠팡에서 지금 가격 보기" + '<span class="ext" aria-hidden="true">↗</span>';
     a.setAttribute("aria-label", item.name + " 쿠팡에서 지금 가격 보기 (새 창)");
+    /* 클릭 수만 조용히 보낸다: preventDefault·지연 없음 — 링크 이동은 브라우저 기본 동작 그대로 */
+    a.addEventListener("click", function () { trackProductClick(item); });
     return a;
   }
 
@@ -195,7 +267,7 @@
     return null;
   }
 
-  function comboChip(entry, isOption) {
+  function comboChip(entry, isOption, comboId) {
     var item = itemById(entry.id);
     if (!item) return null;
     var hasLink = typeof item.affiliateUrl === "string" && item.affiliateUrl.trim() !== "";
@@ -205,6 +277,7 @@
       chip.href = item.affiliateUrl;
       chip.target = "_blank";
       chip.rel = "noopener sponsored nofollow";
+      chip.addEventListener("click", function () { trackComboClick(comboId, entry.id); });
       chip.setAttribute("aria-label",
         (isOption ? "추가 옵션 " : "") + item.name +
         (item.price == null ? " 실시간 가격 보기" : " " + won(item.price) + "원") +
@@ -297,8 +370,8 @@
       var reason = document.createElement("p"); reason.className = "combo-reason"; reason.textContent = c.reason || ""; card.appendChild(reason);
 
       var chips = document.createElement("div"); chips.className = "combo-chips";
-      (c.items || []).forEach(function (e) { var ch = comboChip(e, false); if (ch) chips.appendChild(ch); });
-      if (c.option) { var oc = comboChip(c.option, true); if (oc) chips.appendChild(oc); }
+      (c.items || []).forEach(function (e) { var ch = comboChip(e, false, c.id); if (ch) chips.appendChild(ch); });
+      if (c.option) { var oc = comboChip(c.option, true, c.id); if (oc) chips.appendChild(oc); }
       card.appendChild(chips);
 
       card.appendChild(comboTotal(c.items || [], c.option || null));
