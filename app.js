@@ -125,17 +125,22 @@
     var point = document.createElement("p"); point.className = "point"; point.textContent = DESC[item.id] || item.point; info.appendChild(point);
 
     var row = document.createElement("div"); row.className = "price-row";
-    var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = stale ? "참고가" : "확인가";
-    row.appendChild(plabel);
-    var price = document.createElement("span"); price.className = "price";
-    price.innerHTML = won(item.price) + '<span class="won">원</span>';
-    row.appendChild(price);
-    if (!stale && item.listPrice && item.listPrice > item.price) {
-      var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(item.listPrice) + "원";
-      row.appendChild(lp);
+    if (item.price == null) {
+      var pmOnly = document.createElement("span"); pmOnly.className = "price-meta"; pmOnly.textContent = "실시간 가격은 쿠팡에서 확인";
+      row.appendChild(pmOnly);
     } else {
-      var pm = document.createElement("span"); pm.className = "price-meta"; pm.textContent = shortDate(item.checkedAt) + (stale ? " 기록 · 변동 가능" : " 확인 · 변동 가능");
-      row.appendChild(pm);
+      var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = stale ? "참고가" : "확인가";
+      row.appendChild(plabel);
+      var price = document.createElement("span"); price.className = "price";
+      price.innerHTML = won(item.price) + '<span class="won">원</span>';
+      row.appendChild(price);
+      if (!stale && item.listPrice && item.listPrice > item.price) {
+        var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(item.listPrice) + "원";
+        row.appendChild(lp);
+      } else {
+        var pm = document.createElement("span"); pm.className = "price-meta"; pm.textContent = shortDate(item.checkedAt) + (stale ? " 기록 · 변동 가능" : " 확인 · 변동 가능");
+        row.appendChild(pm);
+      }
     }
     info.appendChild(row);
 
