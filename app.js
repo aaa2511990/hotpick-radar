@@ -47,7 +47,10 @@
     list: document.getElementById("list"),
     empty: document.getElementById("empty"),
     resultLine: document.getElementById("resultLine"),
-    bundle: document.getElementById("bundleBanner"),
+    combos: document.getElementById("combosSection"),
+    combosTitle: document.getElementById("combosTitle"),
+    comboTrack: document.getElementById("comboTrack"),
+    timingBar: document.getElementById("timingBar"),
     q: document.getElementById("q")
   };
 
@@ -186,24 +189,139 @@
     el.resultLine.textContent = label + " " + items.length + "개" + qText;
   }
 
-  function renderBundle() {
-    if (!el.bundle || !data.bundle || !data.bundle.items) return;
-    var parts = [], sum = 0;
-    data.bundle.items.forEach(function (p) {
-      var hit = data.items.filter(function (it) { return it.id === p.id; })[0];
-      if (!hit) return;
-      sum += Number(hit.price);
-      parts.push(p.label + "(" + won(hit.price) + ")");
+  /* ── 같이 사면 좋은 조합 4선 + 사기 좋은 타이밍 ── */
+  function itemById(id) {
+    for (var i = 0; i < data.items.length; i++) if (data.items[i].id === id) return data.items[i];
+    return null;
+  }
+
+  function comboChip(entry, isOption) {
+    var item = itemById(entry.id);
+    if (!item) return null;
+    var hasLink = typeof item.affiliateUrl === "string" && item.affiliateUrl.trim() !== "";
+    var chip = document.createElement(hasLink ? "a" : "span");
+    chip.className = "combo-chip" + (isOption ? " combo-chip--opt" : "");
+    if (hasLink) {
+      chip.href = item.affiliateUrl;
+      chip.target = "_blank";
+      chip.rel = "noopener sponsored nofollow";
+      chip.setAttribute("aria-label",
+        (isOption ? "추가 옵션 " : "") + item.name +
+        (item.price == null ? " 실시간 가격 보기" : " " + won(item.price) + "원") +
+        " — 쿠팡에서 보기 (새 창)");
+    } else {
+      chip.setAttribute("aria-disabled", "true");
+    }
+    if (isOption) {
+      var plus = document.createElement("span");
+      plus.className = "chip-plus"; plus.setAttribute("aria-hidden", "true"); plus.textContent = "+";
+      chip.appendChild(plus);
+    }
+    var label = document.createElement("span");
+    label.className = "chip-label"; label.textContent = entry.label || item.name;
+    chip.appendChild(label);
+    if (item.price != null) {
+      var pr = document.createElement("strong");
+      pr.className = "chip-price"; pr.textContent = won(item.price) + "원";
+      chip.appendChild(pr);
+    }
+    if (isOption) {
+      var ot = document.createElement("span");
+      ot.className = "chip-opt"; ot.textContent = "옵션";
+      chip.appendChild(ot);
+    }
+    var go = document.createElement("span");
+    go.className = "chip-go"; go.setAttribute("aria-hidden", "true"); go.textContent = "↗";
+    chip.appendChild(go);
+    return chip;
+  }
+
+  function comboTotal(entries, optionEntry) {
+    var sum = 0, missing = false, stale = [], fresh = [];
+    entries.forEach(function (e) {
+      var it = itemById(e.id);
+      if (!it) return;
+      if (it.price == null) missing = true; else sum += Number(it.price);
+      (daysSince(it.checkedAt) > STALE_DAYS ? stale : fresh).push(it.checkedAt);
     });
-    if (!parts.length) return;
-    el.bundle.innerHTML =
-      '<span class="b-title">' + (data.bundle.emoji || "🍲") + " " + data.bundle.title + "</span>" +
-      '<span class="b-calc"><span class="b-eq" aria-hidden="true">= </span>' +
-      parts.join(' <span class="b-plus" aria-hidden="true">+</span> ') +
-      ' <span class="b-eq" aria-hidden="true">=</span> <strong class="b-total">' + won(sum) + "원</strong></span>";
-    el.bundle.setAttribute("aria-label", data.bundle.title + " " + won(sum) + "원 — 눌러서 새해·떡국 상품 보기");
-    el.bundle.hidden = false;
-    el.bundle.addEventListener("click", function () { selectTab("newyear"); });
+    if (optionEntry) {
+      var op = itemById(optionEntry.id);
+      if (op) (daysSince(op.checkedAt) > STALE_DAYS ? stale : fresh).push(op.checkedAt);
+    }
+    var wrap = document.createElement("div"); wrap.className = "combo-total";
+    if (missing) {
+      /* null 가격이 섞이면 합계를 지어내지 않고 쿠팡 확인으로 안내 */
+      var pend = document.createElement("strong");
+      pend.className = "combo-total-value combo-total-value--pending";
+      pend.textContent = "실시간 가격은 쿠팡에서 확인";
+      wrap.appendChild(pend);
+      return wrap;
+    }
+    var lab = document.createElement("span"); lab.className = "combo-total-label"; lab.textContent = "조합 합계";
+    wrap.appendChild(lab);
+    var val = document.createElement("strong"); val.className = "combo-total-value"; val.textContent = won(sum) + "원";
+    wrap.appendChild(val);
+    var staleDates = [], freshDates = [];
+    stale.forEach(function (d) { if (staleDates.indexOf(d) === -1) staleDates.push(d); });
+    fresh.forEach(function (d) { if (freshDates.indexOf(d) === -1) freshDates.push(d); });
+    var note = document.createElement("span"); note.className = "combo-total-note";
+    if (staleDates.length) {
+      note.textContent = (freshDates.length ? "일부 " : "") + staleDates.map(shortDate).join("·") + " 기록 참고가 · 변동 가능";
+    } else if (freshDates.length) {
+      note.textContent = freshDates.map(shortDate).join("·") + " 확인가 · 변동 가능";
+    }
+    wrap.appendChild(note);
+    return wrap;
+  }
+
+  function renderCombos() {
+    if (!el.combos) return;
+    var combos = Array.isArray(data.combos) ? data.combos : [];
+    if (!combos.length) return;
+    if (el.combosTitle) el.combosTitle.textContent = "같이 사면 좋은 조합 " + combos.length + "선";
+
+    el.comboTrack.innerHTML = "";
+    combos.forEach(function (c) {
+      var card = document.createElement("article");
+      card.className = "combo combo--" + (c.tone || "hot");
+      card.setAttribute("role", "listitem");
+
+      var top = document.createElement("div"); top.className = "combo-top";
+      var badge = document.createElement("span"); badge.className = "combo-badge"; badge.textContent = c.timingBadge || "";
+      top.appendChild(badge);
+      var emo = document.createElement("span"); emo.className = "combo-emoji"; emo.setAttribute("aria-hidden", "true"); emo.textContent = c.emoji || "🛍️";
+      top.appendChild(emo);
+      card.appendChild(top);
+
+      var name = document.createElement("h3"); name.className = "combo-name"; name.textContent = c.title; card.appendChild(name);
+      var reason = document.createElement("p"); reason.className = "combo-reason"; reason.textContent = c.reason || ""; card.appendChild(reason);
+
+      var chips = document.createElement("div"); chips.className = "combo-chips";
+      (c.items || []).forEach(function (e) { var ch = comboChip(e, false); if (ch) chips.appendChild(ch); });
+      if (c.option) { var oc = comboChip(c.option, true); if (oc) chips.appendChild(oc); }
+      card.appendChild(chips);
+
+      card.appendChild(comboTotal(c.items || [], c.option || null));
+      el.comboTrack.appendChild(card);
+    });
+
+    if (el.timingBar) {
+      var tips = Array.isArray(data.timingTips) ? data.timingTips : [];
+      el.timingBar.innerHTML = "";
+      if (tips.length) {
+        var lab = document.createElement("span"); lab.className = "timing-label"; lab.textContent = "⏰ 사기 좋은 타이밍";
+        el.timingBar.appendChild(lab);
+        tips.forEach(function (t) {
+          var s = document.createElement("span"); s.className = "timing-tip";
+          s.textContent = (t.emoji ? t.emoji + " " : "") + t.text;
+          el.timingBar.appendChild(s);
+        });
+        el.timingBar.hidden = false;
+      } else {
+        el.timingBar.hidden = true;
+      }
+    }
+    el.combos.hidden = false;
   }
 
   function start(d) {
@@ -214,7 +332,7 @@
     dates.sort();
     el.basisDate.textContent = dates.join(" · ");
     el.stamp.textContent = "가격 확인 " + shortDate(data.updatedAt) + (days === 0 ? " · 오늘" : " · " + days + "일 전");
-    buildTabs(); renderBundle(); render();
+    buildTabs(); renderCombos(); render();
     var t = null;
     el.q.addEventListener("input", function (e) {
       clearTimeout(t); var v = e.target.value;

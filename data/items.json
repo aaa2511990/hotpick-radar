@@ -19,6 +19,110 @@
     ],
     "total": 11420
   },
+  "timingTips": [
+    {
+      "emoji": "🍲",
+      "text": "새해 전 떡국·만두"
+    },
+    {
+      "emoji": "❄️",
+      "text": "한파 전 난방템"
+    },
+    {
+      "emoji": "📦",
+      "text": "대용량 생필품은 한 번에"
+    }
+  ],
+  "combos": [
+    {
+      "id": "newyear-table",
+      "emoji": "🍲",
+      "title": "새해 떡국 한 상",
+      "reason": "떡국떡·사골곰탕으로 바로 한 솥, 왕교자를 더하면 만둣국까지",
+      "timingBadge": "새해 D-3 · 지금",
+      "tone": "hot",
+      "items": [
+        {
+          "id": "newyear-tteokguk",
+          "label": "떡국떡"
+        },
+        {
+          "id": "newyear-sagol",
+          "label": "사골곰탕"
+        }
+      ],
+      "option": {
+        "id": "newyear-dumpling",
+        "label": "왕교자"
+      }
+    },
+    {
+      "id": "winter-night-snack",
+      "emoji": "🍢",
+      "title": "겨울 밤 간식 세트",
+      "reason": "어묵·군고구마·제로탄산으로 채우는 겨울 밤 간식",
+      "timingBadge": "퇴근 후 · 겨울 밤",
+      "tone": "night",
+      "items": [
+        {
+          "id": "grocery-samho-eomuk",
+          "label": "삼호어묵 240g"
+        },
+        {
+          "id": "grocery-sweet-potato",
+          "label": "햇꿀고구마 1.5kg"
+        },
+        {
+          "id": "grocery-pepsi-zero",
+          "label": "펩시제로 12개"
+        }
+      ]
+    },
+    {
+      "id": "stock-up",
+      "emoji": "☕",
+      "title": "쟁여두기·사무실 세트",
+      "reason": "맥심 330개입·신라면 20개·키친타월, 떨어지기 전에 한 번에 채우는 대용량",
+      "timingBadge": "대용량 · 배송비 절약",
+      "tone": "bulk",
+      "items": [
+        {
+          "id": "grocery-coffee-mix",
+          "label": "맥심 330개입"
+        },
+        {
+          "id": "grocery-shin-ramen",
+          "label": "신라면 20개"
+        },
+        {
+          "id": "living-kitchen-towel",
+          "label": "키친타월"
+        }
+      ]
+    },
+    {
+      "id": "cold-snap",
+      "emoji": "🧊",
+      "title": "한파 대비 세트",
+      "reason": "건조한 방엔 가습기, 출퇴근엔 핫팩, 밤엔 전기요 — 한파 대비 3종",
+      "timingBadge": "한파 특보 전",
+      "tone": "cold",
+      "items": [
+        {
+          "id": "winter-humidifier",
+          "label": "가습기 4L"
+        },
+        {
+          "id": "winter-hotpack",
+          "label": "핫팩 100g"
+        },
+        {
+          "id": "winter-electric-blanket",
+          "label": "전기요"
+        }
+      ]
+    }
+  ],
   "categories": [
     {
       "id": "newyear",

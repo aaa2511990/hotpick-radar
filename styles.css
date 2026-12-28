@@ -60,21 +60,90 @@ body {
 .tab[aria-selected="true"] { background: var(--text); color: #fff; }
 .tab:focus-visible { outline: 3px solid rgba(217, 58, 32, .5); outline-offset: 1px; }
 
-/* ── 새해 떡국 세트 강조 배너 ── */
-.bundle {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
-  width: 100%; margin: 10px 0 0; padding: 10px 12px;
-  background: #FFF7E6; border: 1.5px solid #F3C56B; border-radius: 14px;
-  color: #4A3200; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.45;
-  text-align: left; cursor: pointer;
+/* ── 같이 사면 좋은 조합 4선 ── */
+.combos { margin-top: 10px; }
+.combos[hidden] { display: none; }
+.combos-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin: 0 2px 7px; }
+.combos-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.combos-sub { font-size: 11.5px; color: var(--muted); }
+.sub-desktop { display: none; }
+
+/* 모바일: 가로 스와이프 카드 */
+.combos-track {
+  display: flex; gap: 10px; overflow-x: auto;
+  margin: 0 -14px; padding: 2px 14px 6px;
+  scroll-snap-type: x mandatory; scroll-padding-left: 14px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
-.bundle[hidden] { display: none; }
-.bundle:hover { background: #FFF1D2; }
-.bundle:focus-visible { outline: 3px solid rgba(217, 58, 32, .5); outline-offset: 1px; }
-.bundle .b-title { font-size: 14px; font-weight: 800; color: #3A2600; }
-.bundle .b-calc { font-weight: 600; color: #5B4A22; }
-.bundle .b-eq, .bundle .b-plus { font-weight: 700; color: #8A6A18; }
-.bundle .b-total { font-size: 14.5px; font-weight: 800; color: var(--brand-dark); }
+.combos-track::-webkit-scrollbar { display: none; }
+
+.combo {
+  --combo-accent: #E2603F; --combo-ink: #A8321B; --combo-soft: #FFF3EC;
+  flex: 0 0 86%; max-width: 330px; min-width: 0;
+  display: flex; flex-direction: column;
+  background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--combo-accent);
+  border-radius: var(--radius); padding: 11px 12px 12px;
+  scroll-snap-align: start;
+}
+.combo--hot { --combo-accent: #E2603F; --combo-ink: #A8321B; --combo-soft: #FFF3EC; }
+.combo--night { --combo-accent: #5A57CC; --combo-ink: #2E2B86; --combo-soft: #F0F0FF; }
+.combo--bulk { --combo-accent: #2E8B57; --combo-ink: #175C2D; --combo-soft: #ECF7EF; }
+.combo--cold { --combo-accent: #2B7BB9; --combo-ink: #0D4F7C; --combo-soft: #EAF5FD; }
+
+.combo-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.combo-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--combo-soft); color: var(--combo-ink);
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.combo-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--combo-accent); }
+.combo-emoji { font-size: 22px; line-height: 1; }
+
+.combo-name { margin: 7px 0 0; font-size: 16.5px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+.combo-reason { margin: 3px 0 0; min-height: 2.8em; font-size: 12.5px; line-height: 1.4; color: #3D454F; }
+
+.combo-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 9px; }
+.combo-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 34px; padding: 4px 8px 4px 9px;
+  background: var(--combo-soft); color: var(--text); text-decoration: none;
+  border: 1px solid transparent; border-radius: 10px;
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+.combo-chip:hover { border-color: var(--combo-accent); }
+.combo-chip:focus-visible { outline: 3px solid rgba(217, 58, 32, .45); outline-offset: 1px; }
+.combo-chip .chip-plus { font-weight: 800; color: var(--combo-ink); }
+.combo-chip .chip-price { font-size: 12px; font-weight: 800; color: var(--combo-ink); }
+.combo-chip .chip-opt { padding: 1px 5px; border-radius: 999px; background: var(--combo-accent); color: #fff; font-size: 10px; font-weight: 800; }
+.combo-chip .chip-go { font-size: 11px; font-weight: 700; color: var(--combo-ink); }
+.combo-chip--opt { background: #fff; border: 1px dashed var(--combo-accent); }
+.combo-chip--opt:hover { background: var(--combo-soft); }
+.combo-chip[aria-disabled="true"] { opacity: .6; }
+
+.combo-total {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+  margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line);
+}
+.combo-total-label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.combo-total-value { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--brand-dark); }
+.combo-total-value--pending { font-size: 13.5px; color: #3D454F; }
+.combo-total-note { font-size: 11px; color: var(--muted); }
+
+/* ── 사기 좋은 타이밍 팁 바 ── */
+.timing-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 9px 11px;
+  background: #FFF7E6; border: 1.5px solid #F3C56B; border-radius: 14px;
+}
+.timing-bar[hidden] { display: none; }
+.timing-label { font-size: 13px; font-weight: 800; color: #3A2600; white-space: nowrap; }
+.timing-tip {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px; border-radius: 999px;
+  background: #fff; border: 1px solid #F3C56B;
+  font-size: 12px; font-weight: 700; color: #5B4A22; white-space: nowrap;
+}
 
 /* ── 안내문 · 결과줄 ── */
 .notice { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; color: #4E5763; }
@@ -137,7 +206,17 @@ body {
   .search-row { max-width: 560px; }
   .tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 660px; border-radius: 999px; padding: 4px; }
   .tab { min-height: 40px; font-size: 13.5px; }
-  .bundle { max-width: 660px; }
+  .combos-title { font-size: 19px; }
+  .sub-desktop { display: inline; }
+  .sub-mobile { display: none; }
+  .combos-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; margin: 0; padding: 0; }
+  .combo { max-width: none; padding: 13px 14px 14px; }
+  .combo-name { font-size: 17.5px; }
+  .combo-reason { min-height: 0; font-size: 13px; }
+  .combo-chip { min-height: 36px; font-size: 13px; }
+  .combo-chip .chip-price { font-size: 12.5px; }
+  .timing-bar { padding: 10px 12px; }
+  .timing-tip { font-size: 12.5px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .card { padding: 14px; }
   .thumb { flex-basis: 84px; width: 84px; height: 84px; font-size: 36px; }

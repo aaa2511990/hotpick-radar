@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#D93A20">
 <title>HotPick Radar · 오늘의 인기템</title>
-<meta name="description" content="오늘 쿠팡 베스트에서 실제로 오르는 인기 상품 22종을 카테고리별로 정리했습니다. 확인된 가격과 기준일을 함께 보여드립니다.">
+<meta name="description" content="오늘 쿠팡 베스트에서 실제로 오르는 인기 상품 25종과 같이 사면 좋은 조합 4선을 카테고리별로 정리했습니다. 확인된 가격과 기준일을 함께 보여드립니다.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -31,7 +31,14 @@
 
   <nav class="tabs" role="tablist" aria-label="카테고리"><!-- app.js --></nav>
 
-  <button type="button" class="bundle" id="bundleBanner" hidden><!-- app.js --></button>
+  <section class="combos" id="combosSection" hidden aria-labelledby="combosTitle">
+    <div class="combos-head">
+      <h2 class="combos-title" id="combosTitle">같이 사면 좋은 조합 4선</h2>
+      <span class="combos-sub"><span class="sub-desktop">상품 칩을 누르면 쿠팡으로 바로 이동</span><span class="sub-mobile">칩을 누르면 쿠팡 1탭 이동 · 옆으로 넘겨 보기 →</span></span>
+    </div>
+    <div class="combos-track" id="comboTrack" role="list" aria-label="같이 사면 좋은 조합 4선"></div>
+    <div class="timing-bar" id="timingBar" aria-label="사기 좋은 타이밍" hidden></div>
+  </section>
 
   <p class="notice" id="noticeLine">
     쿠팡 파트너스 활동으로 수수료를 받을 수 있습니다 · 가격은 <strong id="basisDate">2026-12-16 · 2026-12-28</strong> 확인 기록 기준이라 지금 쿠팡 가격과 다를 수 있어요
