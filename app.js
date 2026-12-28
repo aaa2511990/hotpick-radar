@@ -7,8 +7,8 @@
   var state = { category: "all", query: "" };
   var data = null;
 
-  var SHORT = { all: "전체", winter: "한파", living: "주방", appliance: "가전", yearend: "홈트" };
-  var EMOJI = { winter: "❄️", living: "🏠", appliance: "⚡", yearend: "💪" };
+  var SHORT = { all: "전체", newyear: "새해", grocery: "장보기", winter: "한파", living: "주방", appliance: "가전", yearend: "홈트" };
+  var EMOJI = { newyear: "🍲", grocery: "🛒", winter: "❄️", living: "🏠", appliance: "⚡", yearend: "💪" };
 
   /* 시안용 정리 문구: '지금/어제/오늘' 같은 상대 표현을 빼고 기록 시점만 남김 */
   var DESC = {
@@ -47,6 +47,7 @@
     list: document.getElementById("list"),
     empty: document.getElementById("empty"),
     resultLine: document.getElementById("resultLine"),
+    bundle: document.getElementById("bundleBanner"),
     q: document.getElementById("q")
   };
 
@@ -90,7 +91,7 @@
 
   function chipClass(item) {
     if (item.id === "yearend-protein") return "chip high";
-    if (/최저가|TOP10/.test(item.badge || "")) return "chip good";
+    if (/최저가|TOP10|떡국 추천/.test(item.badge || "")) return "chip good";
     return "chip";
   }
   function chipText(item) {
@@ -98,8 +99,9 @@
     return item.badge.replace("지금은 비쌈", "기록상 비쌈").replace("추적 최저가", "기록상 최저가");
   }
 
-  function cardFor(item, stale) {
+  function cardFor(item) {
     var cat = categoryOf(item.category);
+    var stale = daysSince(item.checkedAt) > STALE_DAYS; // 상품별 확인일 기준: 오래된 가격은 '참고가'
     var li = document.createElement("li");
     li.className = "card";
 
@@ -123,7 +125,7 @@
     var point = document.createElement("p"); point.className = "point"; point.textContent = DESC[item.id] || item.point; info.appendChild(point);
 
     var row = document.createElement("div"); row.className = "price-row";
-    var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = stale ? "참고가" : "기록가";
+    var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = stale ? "참고가" : "확인가";
     row.appendChild(plabel);
     var price = document.createElement("span"); price.className = "price";
     price.innerHTML = won(item.price) + '<span class="won">원</span>';
@@ -132,7 +134,7 @@
       var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(item.listPrice) + "원";
       row.appendChild(lp);
     } else {
-      var pm = document.createElement("span"); pm.className = "price-meta"; pm.textContent = shortDate(item.checkedAt) + " 기록 · 변동 가능";
+      var pm = document.createElement("span"); pm.className = "price-meta"; pm.textContent = shortDate(item.checkedAt) + (stale ? " 기록 · 변동 가능" : " 확인 · 변동 가능");
       row.appendChild(pm);
     }
     info.appendChild(row);
@@ -171,22 +173,43 @@
 
   function render() {
     var items = filtered();
-    var days = daysSince(data.updatedAt);
-    var stale = days > STALE_DAYS;
     el.list.innerHTML = "";
-    items.forEach(function (it) { el.list.appendChild(cardFor(it, stale)); });
+    items.forEach(function (it) { el.list.appendChild(cardFor(it)); });
     el.empty.hidden = items.length !== 0;
     var label = state.category === "all" ? "전체" : categoryOf(state.category).label;
     var qText = state.query.trim() ? " · 검색어 '" + state.query.trim() + "'" : "";
     el.resultLine.textContent = label + " " + items.length + "개" + qText;
   }
 
+  function renderBundle() {
+    if (!el.bundle || !data.bundle || !data.bundle.items) return;
+    var parts = [], sum = 0;
+    data.bundle.items.forEach(function (p) {
+      var hit = data.items.filter(function (it) { return it.id === p.id; })[0];
+      if (!hit) return;
+      sum += Number(hit.price);
+      parts.push(p.label + "(" + won(hit.price) + ")");
+    });
+    if (!parts.length) return;
+    el.bundle.innerHTML =
+      '<span class="b-title">' + (data.bundle.emoji || "🍲") + " " + data.bundle.title + "</span>" +
+      '<span class="b-calc"><span class="b-eq" aria-hidden="true">= </span>' +
+      parts.join(' <span class="b-plus" aria-hidden="true">+</span> ') +
+      ' <span class="b-eq" aria-hidden="true">=</span> <strong class="b-total">' + won(sum) + "원</strong></span>";
+    el.bundle.setAttribute("aria-label", data.bundle.title + " " + won(sum) + "원 — 눌러서 새해·떡국 상품 보기");
+    el.bundle.hidden = false;
+    el.bundle.addEventListener("click", function () { selectTab("newyear"); });
+  }
+
   function start(d) {
     data = d;
     var days = daysSince(data.updatedAt);
-    el.basisDate.textContent = data.updatedAt;
-    el.stamp.textContent = "가격 기록 " + shortDate(data.updatedAt) + " · " + days + "일 전";
-    buildTabs(); render();
+    var dates = [];
+    data.items.forEach(function (it) { if (dates.indexOf(it.checkedAt) === -1) dates.push(it.checkedAt); });
+    dates.sort();
+    el.basisDate.textContent = dates.join(" · ");
+    el.stamp.textContent = "가격 확인 " + shortDate(data.updatedAt) + (days === 0 ? " · 오늘" : " · " + days + "일 전");
+    buildTabs(); renderBundle(); render();
     var t = null;
     el.q.addEventListener("input", function (e) {
       clearTimeout(t); var v = e.target.value;

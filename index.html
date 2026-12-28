@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#D93A20">
 <title>HotPick Radar · 오늘의 인기템</title>
-<meta name="description" content="오늘 쿠팡 베스트에서 실제로 오르는 인기 상품 12종을 카테고리별로 정리했습니다. 확인된 가격과 기준일을 함께 보여드립니다.">
+<meta name="description" content="오늘 쿠팡 베스트에서 실제로 오르는 인기 상품 22종을 카테고리별로 정리했습니다. 확인된 가격과 기준일을 함께 보여드립니다.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,7 +18,7 @@
       <span class="brand-mark" aria-hidden="true">◎</span>
       <h1>HotPick Radar</h1>
     </div>
-    <span class="stamp" id="stampPill">가격 기록 12/16</span>
+    <span class="stamp" id="stampPill">가격 확인 12/28 · 오늘</span>
   </div>
 </header>
 
@@ -26,13 +26,15 @@
   <div class="search-row">
     <span class="search-ico" aria-hidden="true">🔍</span>
     <label class="sr-only" for="q">상품 검색</label>
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="상품 이름으로 검색 (가습기, 핫팩)">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="상품 이름으로 검색 (떡국떡, 대파, 핫팩)">
   </div>
 
   <nav class="tabs" role="tablist" aria-label="카테고리"><!-- app.js --></nav>
 
+  <button type="button" class="bundle" id="bundleBanner" hidden><!-- app.js --></button>
+
   <p class="notice" id="noticeLine">
-    쿠팡 파트너스 활동으로 수수료를 받을 수 있습니다 · 가격은 <strong id="basisDate">2026-12-16</strong> 확인 기록 기준이라 지금 쿠팡 가격과 다를 수 있어요
+    쿠팡 파트너스 활동으로 수수료를 받을 수 있습니다 · 가격은 <strong id="basisDate">2026-12-16 · 2026-12-28</strong> 확인 기록 기준이라 지금 쿠팡 가격과 다를 수 있어요
   </p>
 
   <p class="result-line" id="resultLine" role="status" aria-live="polite"></p>
@@ -45,7 +47,7 @@
 
   <footer class="site-footer">
     <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-    <p class="fine">가격은 2026-12-16 확인 기록 기준 참고값이며, 옵션·수량·특가에 따라 실제 판매가와 다를 수 있습니다. 구매 전 쿠팡에서 실시간 가격을 확인해 주세요. 순위·가격 기록 출처: rankingbox.kr</p>
+    <p class="fine">가격은 2026-12-16·2026-12-28 확인 기록 기준 참고값이며, 옵션·수량·특가에 따라 실제 판매가와 다를 수 있습니다. 구매 전 쿠팡에서 실시간 가격을 확인해 주세요. 순위·가격 기록 출처: rankingbox.kr · 쿠팡 단축 링크 2026-12-28</p>
     <p class="fine">HotPick Radar · 쿠팡 파트너스 제휴 링크를 사용합니다</p>
   </footer>
 </div>

@@ -1,16 +1,203 @@
 {
   "siteName": "HotPick Radar",
   "tagline": "오늘의 인기템",
-  "updatedAt": "2026-12-16",
-  "priceBasis": "쿠팡 파트너스 공식 API 기반 랭킹 기록(rankingbox.kr) 2026-12-16 값",
+  "updatedAt": "2026-12-28",
+  "priceBasis": "신규 10종: 2026-12-28 대표 확인가(쿠팡 단축 링크) · 기존 12종: 2026-12-16 rankingbox.kr(쿠팡 파트너스 API) 기록값",
   "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+  "bundle": {
+    "emoji": "🍲",
+    "title": "새해 떡국 세트",
+    "items": [
+      {
+        "id": "newyear-tteokguk",
+        "label": "떡국떡"
+      },
+      {
+        "id": "newyear-sagol",
+        "label": "사골곰탕"
+      }
+    ],
+    "total": 11420
+  },
   "categories": [
-    { "id": "winter", "label": "겨울·한파", "emoji": "❄️", "note": "건조·한파 대비" },
-    { "id": "living", "label": "생활·주방", "emoji": "🏠", "note": "매일 쓰는 소모품" },
-    { "id": "appliance", "label": "소형가전", "emoji": "⚡", "note": "지금 값 좋은 것" },
-    { "id": "yearend", "label": "연말·홈트", "emoji": "💪", "note": "연말 준비와 1월 운동" }
+    {
+      "id": "newyear",
+      "label": "새해·떡국",
+      "emoji": "🍲",
+      "note": "새해 떡국·겨울 식사"
+    },
+    {
+      "id": "grocery",
+      "label": "장보기·생필품",
+      "emoji": "🛒",
+      "note": "오늘 실가 1~5위"
+    },
+    {
+      "id": "winter",
+      "label": "겨울·한파",
+      "emoji": "❄️",
+      "note": "건조·한파 대비"
+    },
+    {
+      "id": "living",
+      "label": "생활·주방",
+      "emoji": "🏠",
+      "note": "매일 쓰는 소모품"
+    },
+    {
+      "id": "appliance",
+      "label": "소형가전",
+      "emoji": "⚡",
+      "note": "지금 값 좋은 것"
+    },
+    {
+      "id": "yearend",
+      "label": "연말·홈트",
+      "emoji": "💪",
+      "note": "연말 준비와 1월 운동"
+    }
   ],
   "items": [
+    {
+      "id": "newyear-strawberry",
+      "category": "newyear",
+      "order": 1,
+      "name": "설향 딸기 중과 500g",
+      "point": "겨울 제철 딸기 · 중과 500g",
+      "badge": "최근 한 달 7만+ 구매",
+      "price": 11980,
+      "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
+      "sourceRank": "쿠팡 인기 상품 (최근 한 달 7만+ 구매)",
+      "searchKeyword": "설향 딸기 중과 500g",
+      "affiliateUrl": "https://link.coupang.com/a/jQJ6HKqmvB",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "newyear-tangerine",
+      "category": "newyear",
+      "order": 2,
+      "name": "곰곰 고당도 12.5브릭스 감귤 1kg",
+      "point": "12.5브릭스 고당도 감귤 · 1kg",
+      "badge": "최근 한 달 5만+ 구매",
+      "price": 10820,
+      "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
+      "sourceRank": "쿠팡 인기 상품 (최근 한 달 5만+ 구매)",
+      "searchKeyword": "곰곰 고당도 감귤 1kg",
+      "affiliateUrl": "https://link.coupang.com/a/jQJ8RDHnum",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "newyear-tteokguk",
+      "category": "newyear",
+      "order": 3,
+      "name": "곰곰 우리쌀 떡국떡 1kg",
+      "point": "최근 한 달 2만+ 구매 · 쌀떡국떡 1kg",
+      "badge": "떡국 추천",
+      "price": 4450,
+      "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
+      "sourceRank": "쿠팡 인기 상품 (최근 한 달 2만+ 구매)",
+      "searchKeyword": "곰곰 우리쌀 떡국떡 1kg",
+      "affiliateUrl": "https://link.coupang.com/a/jQKaFGBzIy",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "newyear-dumpling",
+      "category": "newyear",
+      "order": 4,
+      "name": "비비고 왕교자 1.715kg",
+      "point": "1.715kg 대용량 왕교자 만두",
+      "badge": "최근 한 달 2만+ 구매",
+      "price": 16080,
+      "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
+      "sourceRank": "쿠팡 인기 상품 (최근 한 달 2만+ 구매)",
+      "searchKeyword": "비비고 왕교자 1.715kg",
+      "affiliateUrl": "https://link.coupang.com/a/jQKcm7Qcs8",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "newyear-sagol",
+      "category": "newyear",
+      "order": 5,
+      "name": "비비고 사골곰탕 500g 6개",
+      "point": "최근 한 달 1만+ 구매 · 사골곰탕 500g 6개",
+      "badge": "떡국 추천",
+      "price": 6970,
+      "priceNote": "12/28 확인가 · 최근 한 달 구매자 수 기준",
+      "sourceRank": "쿠팡 인기 상품 (최근 한 달 1만+ 구매)",
+      "searchKeyword": "비비고 사골곰탕 500g 6개",
+      "affiliateUrl": "https://link.coupang.com/a/jQKd6y0VS8",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "grocery-green-onion",
+      "category": "grocery",
+      "order": 1,
+      "name": "흙대파 1kg",
+      "point": "장보기 필수 채소 · 흙대파 1kg",
+      "badge": "랭킹 1위",
+      "price": 2800,
+      "priceNote": "12/28 확인가 · 오늘 실가 기준",
+      "sourceRank": "쿠팡 장보기 실가 1위 (2026-12-28)",
+      "searchKeyword": "흙대파 1kg",
+      "affiliateUrl": "https://link.coupang.com/a/jQJAGunemW",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "grocery-coffee-mix",
+      "category": "grocery",
+      "order": 2,
+      "name": "맥심 모카골드 마일드 커피믹스 320개입",
+      "point": "320개입 대용량 · 모카골드 마일드",
+      "badge": "랭킹 2위",
+      "price": 49720,
+      "priceNote": "12/28 확인가 · 오늘 실가 기준",
+      "sourceRank": "쿠팡 장보기 실가 2위 (2026-12-28)",
+      "searchKeyword": "맥심 모카골드 마일드 커피믹스 320개입",
+      "affiliateUrl": "https://link.coupang.com/a/jQJFI4wPgy",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "grocery-shin-ramen",
+      "category": "grocery",
+      "order": 3,
+      "name": "농심 신라면 120g 20개",
+      "point": "120g 20개 묶음 · 농심 신라면",
+      "badge": "랭킹 3위",
+      "price": 14940,
+      "priceNote": "12/28 확인가 · 오늘 실가 기준",
+      "sourceRank": "쿠팡 장보기 실가 3위 (2026-12-28)",
+      "searchKeyword": "농심 신라면 120g 20개",
+      "affiliateUrl": "https://link.coupang.com/a/jQJLWGYtky",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "grocery-gas-hwal",
+      "category": "grocery",
+      "order": 4,
+      "name": "동화약품 부채표 까스활 75ml 20개",
+      "point": "75ml 20개 · 부채표 까스활",
+      "badge": "랭킹 4위",
+      "price": 15480,
+      "priceNote": "12/28 확인가 · 오늘 실가 기준",
+      "sourceRank": "쿠팡 장보기 실가 4위 (2026-12-28)",
+      "searchKeyword": "동화약품 부채표 까스활 75ml 20개",
+      "affiliateUrl": "https://link.coupang.com/a/jQJPV4iugC",
+      "checkedAt": "2026-12-28"
+    },
+    {
+      "id": "grocery-sugar",
+      "category": "grocery",
+      "order": 5,
+      "name": "큐원 하얀 설탕 15kg",
+      "point": "15kg 대용량 · 하얀 설탕",
+      "badge": "랭킹 5위",
+      "price": 22200,
+      "priceNote": "12/28 확인가 · 오늘 실가 기준",
+      "sourceRank": "쿠팡 장보기 실가 5위 (2026-12-28)",
+      "searchKeyword": "큐원 하얀 설탕 15kg",
+      "affiliateUrl": "https://link.coupang.com/a/jQJTNFLMtM",
+      "checkedAt": "2026-12-28"
+    },
     {
       "id": "winter-humidifier",
       "category": "winter",
