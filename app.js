@@ -1,14 +1,48 @@
-/* HotPick Radar — 정적 MVP. data/items.json 하나만 고치면 화면이 바뀝니다. */
+/* HotPick Radar — 리뉴얼 운영 코드 (2026-12-28) */
 (function () {
   "use strict";
 
   var DATA_URL = "data/items.json";
+  var STALE_DAYS = 7; // 이보다 오래된 가격은 '참고가'만 보여 주고 할인율·정가를 숨긴다
   var state = { category: "all", query: "" };
   var data = null;
 
+  var SHORT = { all: "전체", winter: "한파", living: "주방", appliance: "가전", yearend: "홈트" };
+  var EMOJI = { winter: "❄️", living: "🏠", appliance: "⚡", yearend: "💪" };
+
+  /* 시안용 정리 문구: '지금/어제/오늘' 같은 상대 표현을 빼고 기록 시점만 남김 */
+  var DESC = {
+    "winter-humidifier": "가전디지털 TOP10에 20일 머문 4L 대용량 가습기 · 로켓배송",
+    "winter-hotpack": "생활용품 12위 · 리뷰 9,999개·평점 5.0 · 100g 포켓 핫팩",
+    "winter-electric-blanket": "가전디지털 6위 · 90일 기록상 가장 싼 값 · 탄소열선 전기요",
+    "living-kitchen-towel": "주방용품 2위 · 150매 · 정가 대비 반값 기록",
+    "living-battery": "생활용품 20위 · 92일 연속 순위권 · AA 20개입",
+    "living-tape-cleaner": "생활용품 2위 · 16cm×12m 리필 · 겨울 코트 먼지용",
+    "appliance-kettle": "주방용품 11위 · 38일 기록 내내 9,900원",
+    "appliance-lint-remover": "45일 기록상 최저가 · 니트·코트 보풀 제거",
+    "appliance-multitap": "생활용품 6위 · 16A 고용량 4구 + 안전커버",
+    "yearend-creatine": "스포츠/레저 7위 · 리뷰 6,223개·평점 5.0 · 1월 운동 준비",
+    "yearend-protein": "스포츠/레저 · 리뷰 9,999개 · 12/16 기록상 최저가보다 26% 높음",
+    "yearend-calendar": "문구/오피스 4위 · 49.5×71cm 2절 · 2027년 달력"
+  };
+  var SIGNAL = {
+    "winter-humidifier": "58일 기록 중 74% 날보다 쌈 · 최저 21,990원",
+    "winter-hotpack": "12/15 특가 11,120원 종료 · 최저 10,000원(10/23)",
+    "winter-electric-blanket": "90일 기록상 최저가 · 12/16 1,000원 인하",
+    "living-kitchen-towel": "추적 최저 6,490원과 380원 차이",
+    "living-battery": "추적 최저 6,650원보다 18% 높음",
+    "living-tape-cleaner": "추적 최저 9,990원보다 9% 높음",
+    "appliance-kettle": "38일 기록 내내 9,900원",
+    "appliance-lint-remover": "45일 기록상 최저가 · 12/14 1,000원 인하",
+    "appliance-multitap": "110일 기록상 최저가",
+    "yearend-creatine": "12/16 기록가 · 일주일 전 대비 −10%",
+    "yearend-protein": "추적 최저 32,300원보다 26% 높음",
+    "yearend-calendar": "추적 최저 5,620원과 170원 차이"
+  };
+
   var el = {
-    basis: document.getElementById("basisLine"),
-    footDate: document.getElementById("footDate"),
+    stamp: document.getElementById("stampPill"),
+    basisDate: document.getElementById("basisDate"),
     tabs: document.querySelector(".tabs"),
     list: document.getElementById("list"),
     empty: document.getElementById("empty"),
@@ -16,258 +50,152 @@
     q: document.getElementById("q")
   };
 
-  var WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
-
-  function won(n) {
-    return Number(n).toLocaleString("ko-KR");
-  }
-
-  function formatDate(iso) {
+  function won(n) { return Number(n).toLocaleString("ko-KR"); }
+  function daysSince(iso) {
     var p = String(iso).split("-");
-    if (p.length !== 3) return iso;
     var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-    return p[0] + "년 " + Number(p[1]) + "월 " + Number(p[2]) + "일 (" + WEEKDAY[d.getDay()] + ")";
+    return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
   }
-
   function shortDate(iso) {
-    var p = String(iso || data.updatedAt).split("-");
-    if (p.length !== 3) return String(iso || data.updatedAt);
+    var p = String(iso).split("-");
     return Number(p[1]) + "/" + Number(p[2]);
   }
-
   function categoryOf(id) {
-    for (var i = 0; i < data.categories.length; i++) {
-      if (data.categories[i].id === id) return data.categories[i];
-    }
+    for (var i = 0; i < data.categories.length; i++) if (data.categories[i].id === id) return data.categories[i];
     return { id: id, label: id, emoji: "", note: "" };
   }
+  function normalized(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
 
-  function normalized(s) {
-    return String(s || "").toLowerCase().replace(/\s+/g, "");
-  }
-
-  /* ── 탭 ─────────────────────────────── */
   function buildTabs() {
-    var tabs = [{ id: "all", label: "전체", emoji: "" }].concat(data.categories);
-
-    tabs.forEach(function (cat, idx) {
+    var tabs = [{ id: "all" }].concat(data.categories);
+    tabs.forEach(function (cat) {
       var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tab";
-      btn.setAttribute("role", "tab");
-      btn.id = "tab-" + cat.id;
+      btn.type = "button"; btn.className = "tab"; btn.setAttribute("role", "tab");
       btn.dataset.category = cat.id;
       btn.setAttribute("aria-selected", cat.id === state.category ? "true" : "false");
-      btn.tabIndex = cat.id === state.category ? 0 : -1;
-
-      var count = cat.id === "all"
-        ? data.items.length
+      var count = cat.id === "all" ? data.items.length
         : data.items.filter(function (it) { return it.category === cat.id; }).length;
-
-      btn.innerHTML =
-        (cat.emoji ? cat.emoji + " " : "") + cat.label +
-        '<span class="count">' + count + "</span>";
-
-      btn.addEventListener("click", function () {
-        selectTab(cat.id);
-      });
-
-      btn.addEventListener("keydown", function (e) {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        e.preventDefault();
-        var next = (idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-        var target = document.getElementById("tab-" + tabs[next].id);
-        selectTab(tabs[next].id);
-        if (target) target.focus();
-      });
-
+      btn.innerHTML = (SHORT[cat.id] || cat.label) + '<span class="n">' + count + "</span>";
+      btn.addEventListener("click", function () { selectTab(cat.id); });
       el.tabs.appendChild(btn);
     });
   }
-
   function selectTab(id) {
     state.category = id;
-    Array.prototype.forEach.call(el.tabs.querySelectorAll(".tab"), function (btn) {
-      var on = btn.dataset.category === id;
-      btn.setAttribute("aria-selected", on ? "true" : "false");
-      btn.tabIndex = on ? 0 : -1;
+    Array.prototype.forEach.call(el.tabs.querySelectorAll(".tab"), function (b) {
+      b.setAttribute("aria-selected", b.dataset.category === id ? "true" : "false");
     });
     render();
   }
 
-  /* ── 카드 ───────────────────────────── */
-  function cardFor(item) {
+  function chipClass(item) {
+    if (item.id === "yearend-protein") return "chip high";
+    if (/최저가|TOP10/.test(item.badge || "")) return "chip good";
+    return "chip";
+  }
+  function chipText(item) {
+    if (!item.badge) return "";
+    return item.badge.replace("지금은 비쌈", "기록상 비쌈").replace("추적 최저가", "기록상 최저가");
+  }
+
+  function cardFor(item, stale) {
     var cat = categoryOf(item.category);
     var li = document.createElement("li");
     li.className = "card";
 
-    var top = document.createElement("div");
-    top.className = "card-top";
+    var main = document.createElement("div"); main.className = "card-main";
+    var thumb = document.createElement("div"); thumb.className = "thumb"; thumb.setAttribute("aria-hidden", "true");
+    thumb.textContent = EMOJI[item.category] || "🛍️";
+    // 쿠팡 파트너스 API 승인 후: thumb.innerHTML = '<img src="' + item.imageUrl + '" alt="" loading="lazy">'
+    main.appendChild(thumb);
 
-    var rank = document.createElement("span");
-    rank.className = "rank";
-    rank.textContent = item.order;
-    rank.setAttribute("aria-label", cat.label + " " + item.order + "번째");
-    top.appendChild(rank);
+    var info = document.createElement("div"); info.className = "info";
 
-    if (item.badge) {
-      var chip = document.createElement("span");
-      chip.className = "chip" + (item.dealPrice ? " deal" : "");
-      chip.textContent = item.badge;
-      top.appendChild(chip);
-    }
+    var meta = document.createElement("div"); meta.className = "meta";
+    var rank = document.createElement("span"); rank.className = "rank"; rank.textContent = item.order; meta.appendChild(rank);
+    var ct = chipText(item);
+    if (ct) { var chip = document.createElement("span"); chip.className = chipClass(item); chip.textContent = ct; meta.appendChild(chip); }
+    var catTag = document.createElement("span"); catTag.className = "cat"; catTag.textContent = cat.label; meta.appendChild(catTag);
+    info.appendChild(meta);
 
-    var catTag = document.createElement("span");
-    catTag.className = "cat-tag";
-    catTag.textContent = cat.emoji + " " + cat.label;
-    top.appendChild(catTag);
-    li.appendChild(top);
+    var name = document.createElement("h3"); name.className = "name"; name.textContent = item.name; info.appendChild(name);
 
-    var name = document.createElement("h3");
-    name.className = "name";
-    name.textContent = item.name;
-    li.appendChild(name);
+    var point = document.createElement("p"); point.className = "point"; point.textContent = DESC[item.id] || item.point; info.appendChild(point);
 
-    var point = document.createElement("p");
-    point.className = "point";
-    point.textContent = item.point;
-    li.appendChild(point);
-
-    var row = document.createElement("div");
-    row.className = "price-row";
-
-    var price = document.createElement("span");
-    price.className = "price";
+    var row = document.createElement("div"); row.className = "price-row";
+    var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = stale ? "참고가" : "기록가";
+    row.appendChild(plabel);
+    var price = document.createElement("span"); price.className = "price";
     price.innerHTML = won(item.price) + '<span class="won">원</span>';
     row.appendChild(price);
-
-    if (item.listPrice && item.listPrice > item.price) {
-      var list = document.createElement("span");
-      list.className = "list-price";
-      list.textContent = won(item.listPrice) + "원";
-      row.appendChild(list);
+    if (!stale && item.listPrice && item.listPrice > item.price) {
+      var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(item.listPrice) + "원";
+      row.appendChild(lp);
+    } else {
+      var pm = document.createElement("span"); pm.className = "price-meta"; pm.textContent = shortDate(item.checkedAt) + " 기록 · 변동 가능";
+      row.appendChild(pm);
     }
-    if (item.discount) {
-      var dc = document.createElement("span");
-      dc.className = "discount";
-      dc.textContent = item.discount + "%↓";
-      row.appendChild(dc);
-    }
-    li.appendChild(row);
+    info.appendChild(row);
 
-    var basis = document.createElement("p");
-    basis.className = "price-basis";
-    basis.textContent = "(" + shortDate(item.checkedAt) + " 기준 참고 · 실제 가격은 쿠팡에서 확인)";
-    li.appendChild(basis);
+    var sig = document.createElement("p"); sig.className = "signal"; sig.textContent = SIGNAL[item.id] || item.priceNote || ""; info.appendChild(sig);
 
-    if (item.dealPrice) {
-      var dp = document.createElement("p");
-      dp.className = "deal-price";
-      dp.textContent = "오늘 하루 " + won(item.dealPrice) + "원";
-      li.appendChild(dp);
-    }
-
-    if (item.priceNote) {
-      var note = document.createElement("p");
-      note.className = "price-note";
-      note.textContent = item.priceNote;
-      li.appendChild(note);
-    }
+    main.appendChild(info);
+    li.appendChild(main);
 
     li.appendChild(ctaFor(item));
-
-    var disc = document.createElement("p");
-    disc.className = "cta-note";
-    disc.textContent = "쿠팡 파트너스 활동으로 수수료를 받을 수 있습니다.";
-    li.appendChild(disc);
-
     return li;
   }
 
   function ctaFor(item) {
     var hasLink = typeof item.affiliateUrl === "string" && item.affiliateUrl.trim() !== "";
-
     if (!hasLink) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "cta";
-      btn.setAttribute("aria-disabled", "true");
-      btn.textContent = "🛒 쿠팡 링크 준비 중";
-      return btn;
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "cta";
+      btn.setAttribute("aria-disabled", "true"); btn.textContent = "쿠팡 링크 준비 중"; return btn;
     }
-
     var a = document.createElement("a");
-    a.className = "cta";
-    a.href = item.affiliateUrl;
-    a.target = "_blank";
-    a.rel = "noopener sponsored nofollow";
-    a.innerHTML = "🛒 쿠팡에서 최저가 보기" + '<span class="arrow" aria-hidden="true">↗</span>';
-    a.setAttribute("aria-label", item.name + " 쿠팡에서 최저가 보기 (새 창)");
+    a.className = "cta"; a.href = item.affiliateUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
+    a.innerHTML = "쿠팡에서 지금 가격 보기" + '<span class="ext" aria-hidden="true">↗</span>';
+    a.setAttribute("aria-label", item.name + " 쿠팡에서 지금 가격 보기 (새 창)");
     return a;
   }
 
-  /* ── 렌더 ───────────────────────────── */
   function filtered() {
     var q = normalized(state.query);
     return data.items.filter(function (item) {
       if (state.category !== "all" && item.category !== state.category) return false;
       if (!q) return true;
-      var hay = normalized(
-        [item.name, item.point, item.searchKeyword, categoryOf(item.category).label].join(" ")
-      );
+      var hay = normalized([item.name, item.point, DESC[item.id], SIGNAL[item.id], item.searchKeyword, categoryOf(item.category).label].join(" "));
       return hay.indexOf(q) !== -1;
     });
   }
 
   function render() {
-    // 배열 순서(카테고리 묶음)를 그대로 유지한다. 전체 탭에서 카테고리가 섞이지 않게.
     var items = filtered();
-
+    var days = daysSince(data.updatedAt);
+    var stale = days > STALE_DAYS;
     el.list.innerHTML = "";
-    items.forEach(function (item) {
-      el.list.appendChild(cardFor(item));
-    });
-
+    items.forEach(function (it) { el.list.appendChild(cardFor(it, stale)); });
     el.empty.hidden = items.length !== 0;
-
-    var label = state.category === "all"
-      ? "전체"
-      : categoryOf(state.category).emoji + " " + categoryOf(state.category).label;
+    var label = state.category === "all" ? "전체" : categoryOf(state.category).label;
     var qText = state.query.trim() ? " · 검색어 '" + state.query.trim() + "'" : "";
     el.resultLine.textContent = label + " " + items.length + "개" + qText;
   }
 
-  /* ── 시작 ───────────────────────────── */
   function start(d) {
     data = d;
-
-    el.basis.textContent = formatDate(data.updatedAt) + " 기준 · 쿠팡 베스트 순위에서 뽑은 인기템 " +
-      data.items.length + "종";
-    el.footDate.textContent = data.updatedAt;
-
-    buildTabs();
-    render();
-
+    var days = daysSince(data.updatedAt);
+    el.basisDate.textContent = data.updatedAt;
+    el.stamp.textContent = "가격 기록 " + shortDate(data.updatedAt) + " · " + days + "일 전";
+    buildTabs(); render();
     var t = null;
     el.q.addEventListener("input", function (e) {
-      clearTimeout(t);
-      var v = e.target.value;
-      t = setTimeout(function () {
-        state.query = v;
-        render();
-      }, 120);
+      clearTimeout(t); var v = e.target.value;
+      t = setTimeout(function () { state.query = v; render(); }, 120);
     });
   }
 
   fetch(DATA_URL, { cache: "no-cache" })
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(start)
-    .catch(function (err) {
-      el.basis.textContent = "상품 데이터를 불러오지 못했어요.";
-      el.resultLine.textContent = "";
-      console.error("[HotPick Radar] 데이터 로드 실패:", err);
-    });
+    .catch(function (err) { el.resultLine.textContent = "데이터를 불러오지 못했어요: " + err.message; });
 })();
