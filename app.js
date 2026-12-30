@@ -1,6 +1,6 @@
 /* HotPick Radar — 리뉴얼 운영 코드 (2026-12-28) */
 import { buildComparison } from "./lib/compare.js";
-import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge } from "./lib/ux.js";
+import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd } from "./lib/ux.js";
 
 (function () {
   "use strict";
@@ -218,16 +218,47 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge } fro
     return item.badge.replace("지금은 비쌈", "기록상 비쌈").replace("추적 최저가", "기록상 최저가");
   }
 
-  function cardFor(item) {
+  /* 카드 안내줄: 가격 옆 'MM/DD 확인' 배지와 겹치는 앞머리 날짜('12/28 확인가 · ')를 떼어 낸다.
+   * 남는 말이 가격 줄의 '변동 가능'과 똑같으면 줄 자체를 비운다. */
+  function cleanSignal(text, checkedAt) {
+    var s = String(text == null ? "" : text).trim();
+    if (!s) return "";
+    var d = mmdd(checkedAt);
+    var m = /^(\d{1,2}\/\d{1,2})\s*(?:확인가|기록가|기록\s*참고가|참고가)\s*·\s*/.exec(s);
+    if (m && d && m[1] === d) s = s.slice(m[0].length).trim();
+    if (s === "" || s === "변동 가능") return "";
+    return s;
+  }
+
+  function isDualLink(item) {
+    return typeof item.naverUrl === "string" && item.naverUrl.trim() !== "";
+  }
+
+  /* 모바일 2열 그리드 배치: 듀얼 링크(비교 바) 카드는 전체 너비(card--wide)로 펼치고,
+   * 그 앞에 홀로 남는 1열 카드도 전체 너비로 올려 빈칸(구멍)이 생기지 않게 한다. */
+  function wideFlags(items) {
+    var wide = items.map(isDualLink);
+    var filled = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (wide[i]) { filled = 0; continue; }
+      if (filled === 0) {
+        if (i + 1 < items.length && wide[i + 1]) { wide[i] = true; filled = 0; }
+        else filled = 1;
+      } else { filled = 0; }
+    }
+    return wide;
+  }
+
+  function cardFor(item, wide) {
     var cat = categoryOf(item.category);
     var stale = daysSince(item.checkedAt) > STALE_DAYS; // 상품별 확인일 기준: 오래된 가격은 '참고가'
     var li = document.createElement("li");
-    li.className = "card";
+    li.className = "card" + (wide ? " card--wide" : "");
     li.id = targetElementId(item.id); // 딥링크(?item= / #item-) 착지점
 
     var main = document.createElement("div"); main.className = "card-main";
     var thumb = document.createElement("div"); thumb.className = "thumb"; thumb.setAttribute("aria-hidden", "true");
-    thumb.textContent = EMOJI[item.category] || "🛍️";
+    thumb.textContent = item.emoji || EMOJI[item.category] || "🛍️";
     // 쿠팡 파트너스 API 승인 후: thumb.innerHTML = '<img src="' + item.imageUrl + '" alt="" loading="lazy">'
     main.appendChild(thumb);
 
@@ -265,7 +296,10 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge } fro
     appendCheckDate(row, item.checkedAt);
     info.appendChild(row);
 
-    var sig = document.createElement("p"); sig.className = "signal"; sig.textContent = SIGNAL[item.id] || item.priceNote || ""; info.appendChild(sig);
+    var sigText = cleanSignal(SIGNAL[item.id] || item.priceNote || "", item.checkedAt);
+    if (sigText) {
+      var sig = document.createElement("p"); sig.className = "signal"; sig.textContent = sigText; info.appendChild(sig);
+    }
 
     main.appendChild(info);
     li.appendChild(main);
@@ -365,7 +399,8 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge } fro
     } else {
       var a = document.createElement("a");
       a.className = "cta"; a.href = item.affiliateUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
-      a.innerHTML = "쿠팡에서 지금 가격 보기" + '<span class="ext" aria-hidden="true">↗</span>';
+      /* 넓은 카드·PC는 긴 문구, 2열 좁은 카드는 짧은 문구(같은 링크·같은 aria-label) */
+      a.innerHTML = '<span class="cta-long">쿠팡에서 지금 가격 보기</span><span class="cta-short">쿠팡 보기</span>' + '<span class="ext" aria-hidden="true">↗</span>';
       a.setAttribute("aria-label", item.name + " 쿠팡에서 지금 가격 보기 (새 창)");
       /* 클릭 수만 조용히 보낸다: preventDefault·지연 없음 — 링크 이동은 브라우저 기본 동작 그대로 */
       a.addEventListener("click", function () { trackProductClick(item); });
@@ -385,7 +420,7 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge } fro
 
     var a = document.createElement("a");
     a.className = "cta cta--naver"; a.href = item.naverUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
-    a.innerHTML = "네이버에서 보기" + '<span class="ext" aria-hidden="true">↗</span>';
+    a.innerHTML = '<span class="cta-long">네이버에서 보기</span><span class="cta-short">네이버 보기</span>' + '<span class="ext" aria-hidden="true">↗</span>';
     a.setAttribute("aria-label", item.name + " 네이버에서 보기 (새 창)");
     a.addEventListener("click", function () { trackNaverClick("nv-" + item.id, item.category); });
     wrap.appendChild(a);
@@ -431,8 +466,9 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge } fro
 
   function render() {
     var items = filtered();
+    var wide = wideFlags(items);
     el.list.innerHTML = "";
-    items.forEach(function (it) { el.list.appendChild(cardFor(it)); });
+    items.forEach(function (it, i) { el.list.appendChild(cardFor(it, wide[i])); });
     el.empty.hidden = items.length !== 0;
     var label = state.category === "all" ? "전체" : categoryOf(state.category).label;
     var qText = state.query.trim() ? " · 검색어 '" + state.query.trim() + "'" : "";

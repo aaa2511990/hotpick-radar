@@ -40,7 +40,7 @@ body {
 .bar-in { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 14px; }
 .brand { display: flex; align-items: center; gap: 8px; }
 .brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 15px; }
-.brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
 .stamp { font-size: 12px; font-weight: 700; color: var(--warn-text); background: var(--warn-bg); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
 
 /* ── 검색 ── */
@@ -180,7 +180,7 @@ body {
 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
 .info { min-width: 0; flex: 1; }
-.meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-bottom: 2px; min-width: 0; }
 .rank { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: var(--text); color: #fff; font-size: 11.5px; font-weight: 800; }
 .chip { font-size: 11px; font-weight: 800; color: var(--chip-text); background: var(--chip-bg); border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
 .chip.good { color: var(--good-text); background: var(--good-bg); }
@@ -216,6 +216,7 @@ body {
 .cta:focus-visible { outline: 3px solid rgba(217, 58, 32, .5); outline-offset: 2px; }
 .cta[aria-disabled="true"] { background: #EDEFF2; color: #5B6470; cursor: not-allowed; }
 .cta .ext { font-size: 13px; font-weight: 700; }
+.cta-short { display: none; }
 
 /* ── 듀얼 링크: 쿠팡 CTA 아래 네이버 쇼핑 커넥트 보조 버튼 ── */
 .cta-stack { margin-top: 0; display: flex; flex-direction: column; gap: 0; }
@@ -333,4 +334,110 @@ body {
   .card { padding: 14px; scroll-margin-top: 66px; }
   .thumb { flex-basis: 84px; width: 84px; height: 84px; font-size: 36px; }
   .name { font-size: 17px; }
+}
+
+/* ── 모바일 2열 고시인성 그리드 (360~390px): 한 눈에 많이, 가격·버튼은 크게 ── */
+@media (max-width: 859px) {
+  .bar-in { gap: 8px; }
+  .brand { min-width: 0; flex: 0 0 auto; }
+  .brand h1 { white-space: nowrap; }
+  .stamp { flex: 0 0 auto; }
+
+  /* 카드 그리드: 2열 */
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+  .card { padding: 8px 8px 9px; min-width: 0; display: flex; flex-direction: column; }
+  .card-main { flex-direction: column; gap: 4px; align-items: stretch; }
+  .thumb {
+    flex: 0 0 auto; width: 44px; height: 44px; margin: 0 auto;
+    font-size: 24px; border-radius: 12px;
+  }
+  .thumb img { border-radius: 12px; }
+  .info { width: 100%; }
+  .meta { flex-wrap: wrap; gap: 3px 5px; margin-bottom: 2px; }
+  .rank { min-width: 18px; height: 18px; padding: 0 4px; font-size: 10.5px; border-radius: 5px; }
+  .chip { font-size: 10px; padding: 2px 6px; }
+  .cat { font-size: 10.5px; margin-left: auto; }
+  .name { font-size: 13.5px; line-height: 1.28; letter-spacing: -0.02em; }
+  .point { font-size: 10.5px; margin-top: 2px; }
+  .price-row { margin-top: 3px; gap: 2px 5px; }
+  .price-label { font-size: 10.5px; }
+  .price { font-size: 20px; }
+  .price .won { font-size: 12.5px; }
+  .price-meta { font-size: 10.5px; }
+  .check-date { font-size: 10px; padding: 1px 5px; }
+  .signal { font-size: 10px; margin-top: 2px; }
+
+  /* CTA: 2열 카드는 짧은 문구 · 큰 터치 영역·고대비 유지 */
+  .cta-long { display: none; }
+  .cta-short { display: inline; }
+  .cta { min-height: 38px; margin-top: 0; padding: 7px 6px; font-size: 13.5px; border-radius: 10px; gap: 4px; }
+  .cta .ext { font-size: 12px; }
+  .cta-note { margin: 4px 0 3px; font-size: 9px; line-height: 1.3; }
+  .card > .cta-stack { margin-top: auto; padding-top: 2px; }
+
+  /* 전체 너비 카드(듀얼 링크 비교 카드 · 짝 없는 카드): 가로형 컴팩트 */
+  .card--wide { grid-column: 1 / -1; padding: 11px 12px 12px; }
+  .card--wide .card-main { flex-direction: row; gap: 10px; align-items: flex-start; }
+  .card--wide .thumb { width: 64px; height: 64px; margin: 0; font-size: 32px; border-radius: 14px; }
+  .card--wide .thumb img { border-radius: 14px; }
+  .card--wide .info { width: auto; flex: 1; min-width: 0; }
+  .card--wide .meta { gap: 3px 6px; }
+  .card--wide .rank { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11.5px; }
+  .card--wide .chip { font-size: 11px; padding: 2px 7px; }
+  .card--wide .cat { font-size: 11.5px; }
+  .card--wide .name { font-size: 16px; line-height: 1.3; }
+  .card--wide .point { font-size: 12px; }
+  .card--wide .price { font-size: 21px; }
+  .card--wide .price .won { font-size: 13.5px; }
+  .card--wide .signal { font-size: 11.5px; }
+  .card--wide .cta-long { display: inline; }
+  .card--wide .cta-short { display: none; }
+  .card--wide .cta { min-height: 44px; font-size: 15px; padding: 9px 12px; border-radius: 12px; }
+  .card--wide .cta-note { margin: 8px 0 4px; font-size: 10.5px; }
+
+  /* 듀얼 링크 비교 바 */
+  .compare { margin-top: 8px; padding: 8px 9px 9px; border-radius: 12px; }
+  .compare-head { margin-bottom: 6px; }
+  .compare-price { font-size: 15px; }
+  .compare-pack { font-size: 10.5px; }
+  .compare-unit { font-size: 11.5px; }
+  .compare-note { font-size: 10.5px; }
+  .naver-box { margin-top: 7px; }
+  .naver-box .cta-note { margin: 0 0 4px; }
+  .naver-line, .naver-what { font-size: 11px; }
+  .naver-match { font-size: 11px; }
+
+  /* 네이버 인기 꿀템: 사진 썸네일을 카드 상단에 꽉 채운 2열 카드 */
+  .card--naver { padding-top: 7px; }
+  .card--naver .card-main { gap: 6px; }
+  .card--naver .thumb--photo { width: 100%; height: 82px; margin: 0; font-size: 25px; border-radius: 11px; }
+  .card--naver .thumb--photo img { border-radius: 11px; width: 100%; height: 100%; object-fit: cover; }
+  .card--naver .point { font-size: 11px; }
+  .card--naver .signal { margin-bottom: 4px; }
+  .card--naver > .cta-note { margin-top: auto; }
+  .card--naver > .cta { margin-top: 0; }
+
+  /* 꿀조합 캐러셀: 목록까지 빨리 닿도록 조금 조밀하게 */
+  .combo { flex: 0 0 82%; padding: 10px 11px 11px; }
+  .combo-name { margin-top: 5px; font-size: 16px; }
+  .combo-reason { font-size: 12px; min-height: 2.6em; }
+  .combo-chips { margin: 6px 0 7px; gap: 4px; }
+  .combo-chip { min-height: 32px; font-size: 12px; }
+  .combo-total { padding-top: 6px; }
+  .timing-bar { margin-top: 8px; padding: 7px 10px; gap: 5px; }
+}
+
+@media (max-width: 400px) {
+  .bar-in { padding: 0 12px; gap: 6px; }
+  .wrap { padding-left: 12px; padding-right: 12px; }
+  .combos-track { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; scroll-padding-left: 12px; }
+  .brand { gap: 6px; }
+  .brand-mark { width: 24px; height: 24px; font-size: 13px; }
+  .brand h1 { font-size: 16px; }
+  .stamp { font-size: 11px; padding: 4px 8px; }
+}
+
+@media (max-width: 340px) {
+  .brand h1 { font-size: 14.5px; }
+  .stamp { font-size: 10px; padding: 3px 6px; }
 }
