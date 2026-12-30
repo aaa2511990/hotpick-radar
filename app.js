@@ -1,4 +1,6 @@
 /* HotPick Radar — 리뉴얼 운영 코드 (2026-12-28) */
+import { buildComparison } from "./lib/compare.js";
+
 (function () {
   "use strict";
 
@@ -233,8 +235,73 @@
     main.appendChild(info);
     li.appendChild(main);
 
+    var compare = compareFor(item);
+    if (compare) li.appendChild(compare);
     li.appendChild(ctaFor(item));
     return li;
+  }
+
+  /* ── 듀얼 링크 상품: 쿠팡 vs 네이버 2열 가격 비교 바 (CTA 바로 위) ── */
+  function compareFor(item) {
+    var c = buildComparison(item);
+    if (!c) return null;
+    var box = document.createElement("section");
+    box.className = "compare" + (c.status === "unit" ? "" : " compare--unknown");
+    box.setAttribute("aria-label", "쿠팡·네이버 가격 비교");
+
+    var head = document.createElement("div"); head.className = "compare-head";
+    var title = document.createElement("span"); title.className = "compare-title"; title.textContent = "가격 비교";
+    head.appendChild(title);
+    var badge = document.createElement("span");
+    badge.className = "compare-badge" + (c.winner === "coupang" ? " compare-badge--coupang" : c.winner === "naver" ? " compare-badge--naver" : " compare-badge--unknown");
+    badge.textContent = c.badge;
+    head.appendChild(badge);
+    box.appendChild(head);
+
+    var grid = document.createElement("div"); grid.className = "compare-grid";
+    grid.appendChild(compareCol("coupang", "쿠팡", c.coupang, c.winner === "coupang", c));
+    grid.appendChild(compareCol("naver", "네이버", c.naver, c.winner === "naver", c));
+    box.appendChild(grid);
+
+    if (c.note) {
+      var note = document.createElement("p"); note.className = "compare-note";
+      note.textContent = c.note;
+      box.appendChild(note);
+    }
+    return box;
+  }
+
+  function compareCol(key, label, side, isWin, c) {
+    var col = document.createElement("div");
+    col.className = "compare-col compare-col--" + key + (isWin ? " is-win" : "");
+
+    var top = document.createElement("div"); top.className = "compare-col-top";
+    var store = document.createElement("span"); store.className = "compare-store"; store.textContent = label;
+    top.appendChild(store);
+    if (isWin) {
+      var win = document.createElement("span"); win.className = "compare-win"; win.textContent = "유리";
+      top.appendChild(win);
+    }
+    col.appendChild(top);
+
+    var price = document.createElement("div"); price.className = "compare-price";
+    price.innerHTML = side.price == null ? "가격 확인" : won(side.price) + '<span class="compare-won">원</span>';
+    col.appendChild(price);
+
+    if (side.pack) {
+      var pack = document.createElement("div"); pack.className = "compare-pack"; pack.textContent = side.pack;
+      col.appendChild(pack);
+    }
+
+    var unit = document.createElement("div"); unit.className = "compare-unit";
+    if (side.unit != null) {
+      unit.textContent = c.unitLabel + " " + won(Math.round(side.unit)) + "원";
+    } else {
+      unit.textContent = "—";
+      unit.classList.add("compare-unit--unknown");
+    }
+    col.appendChild(unit);
+    return col;
   }
 
   function ctaFor(item) {

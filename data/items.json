@@ -352,7 +352,16 @@
         "matchNote": "1.715kg 1봉 대신 1.05kg×4개(4.2kg) 구성",
         "checkedAt": "2026-12-30"
       },
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-28",
+      "compare": {
+        "per": "100g",
+        "coupangQty": 1715,
+        "coupangPack": "1.715kg · 1봉",
+        "naverQty": 4200,
+        "naverPack": "1.05kg × 4개 (4.2kg)",
+        "sameProduct": true,
+        "note": "구성 차이: 쿠팡 1.715kg 1봉 ↔ 네이버 1.05kg×4개(4.2kg)"
+      }
     },
     {
       "id": "newyear-sagol",
@@ -381,7 +390,16 @@
         "matchNote": "500g×6개 대신 500g×18개 구성 · 개당 약 1,183원",
         "checkedAt": "2026-12-30"
       },
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-28",
+      "compare": {
+        "per": "개",
+        "coupangQty": 6,
+        "coupangPack": "500g × 6개",
+        "naverQty": 18,
+        "naverPack": "500g × 18개",
+        "sameProduct": true,
+        "note": "묶음 차이: 500g 6개 ↔ 500g 18개"
+      }
     },
     {
       "id": "grocery-green-onion",
@@ -422,7 +440,16 @@
         "matchNote": "모카씨엔티 미취급 → 맥심 모카골드 마일드 12g×210개입 대체 (330개입 아님)",
         "checkedAt": "2026-12-30"
       },
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-28",
+      "compare": {
+        "per": "개",
+        "coupangQty": 330,
+        "coupangPack": "12g × 330개입",
+        "naverQty": 210,
+        "naverPack": "12g × 210개입",
+        "sameProduct": false,
+        "note": "대체 상품: 모카씨엔티 ↔ 맥심 모카골드 마일드(다른 브랜드) · 12g 스틱 기준"
+      }
     },
     {
       "id": "grocery-shin-ramen",
@@ -449,7 +476,16 @@
         "matchNote": "120g 30개 대신 40개 한박스 구성 · 개당 약 720원",
         "checkedAt": "2026-12-30"
       },
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-28",
+      "compare": {
+        "per": "개",
+        "coupangQty": 30,
+        "coupangPack": "120g × 30개",
+        "naverQty": 40,
+        "naverPack": "120g × 40개",
+        "sameProduct": true,
+        "note": "묶음 차이: 120g 30개 ↔ 120g 40개"
+      }
     },
     {
       "id": "grocery-gas-hwal",
@@ -492,7 +528,16 @@
         "matchNote": "동일 상품·동일 규격(15kg)",
         "checkedAt": "2026-12-30"
       },
-      "checkedAt": "2026-12-28"
+      "checkedAt": "2026-12-28",
+      "compare": {
+        "per": "1kg",
+        "coupangQty": 15000,
+        "coupangPack": "15kg × 1개",
+        "naverQty": 15000,
+        "naverPack": "15kg × 1개",
+        "sameProduct": true,
+        "note": "같은 상품 · 같은 규격(15kg)"
+      }
     },
     {
       "id": "winter-humidifier",
@@ -583,7 +628,16 @@
         "matchNote": "벡셀 AA 20개입 단품 없음 → 20개입×2개(40입) 대체 · 개당 약 523원",
         "checkedAt": "2026-12-30"
       },
-      "checkedAt": "2026-12-16"
+      "checkedAt": "2026-12-16",
+      "compare": {
+        "per": "개",
+        "coupangQty": 20,
+        "coupangPack": "AA 20개입",
+        "naverQty": 40,
+        "naverPack": "AA 20개입 × 2개 (40입)",
+        "sameProduct": true,
+        "note": "묶음 차이: AA 20개입 ↔ 20개입×2개(40입)"
+      }
     },
     {
       "id": "living-tape-cleaner",
