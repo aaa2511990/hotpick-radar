@@ -1,5 +1,6 @@
 /* HotPick Radar — 리뉴얼 운영 코드 (2026-12-28) */
 import { buildComparison } from "./lib/compare.js";
+import { parseDeepLinkId, targetElementId, checkDateLabel } from "./lib/ux.js";
 
 (function () {
   "use strict";
@@ -8,6 +9,10 @@ import { buildComparison } from "./lib/compare.js";
   var STALE_DAYS = 7; // 이보다 오래된 가격은 '참고가'만 보여 주고 할인율·정가를 숨긴다
   var state = { category: "all", query: "" };
   var data = null;
+
+  /* 공정위 고지문 원문 — 카드의 각 구매 버튼 바로 위에 그대로 표시한다 */
+  var COUPANG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+  var NAVER_DISCLOSURE = "이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.";
 
   var SHORT = { all: "전체", newyear: "새해", grocery: "장보기", winter: "한파", living: "주방", appliance: "가전", yearend: "홈트" };
   var EMOJI = { newyear: "🍲", grocery: "🛒", winter: "❄️", living: "🏠", appliance: "⚡", yearend: "💪" };
@@ -46,6 +51,7 @@ import { buildComparison } from "./lib/compare.js";
     stamp: document.getElementById("stampPill"),
     basisDate: document.getElementById("basisDate"),
     tabs: document.querySelector(".tabs"),
+    quickRow: document.getElementById("quickRow"),
     list: document.getElementById("list"),
     empty: document.getElementById("empty"),
     resultLine: document.getElementById("resultLine"),
@@ -167,6 +173,33 @@ import { buildComparison } from "./lib/compare.js";
       el.tabs.appendChild(btn);
     });
   }
+
+  /* ── P0: 네이버 꿀템 1탭 바로가기 칩 (탭 바 바로 아래 · 개수 동적) ── */
+  function naverPicksList() {
+    var nv = data && data.naver ? data.naver : null;
+    return nv && Array.isArray(nv.picks) ? nv.picks : [];
+  }
+  function jumpToNaverPicks() {
+    if (!el.naver || el.naver.hidden) return;
+    try { el.naver.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    catch (_) { el.naver.scrollIntoView(); }
+  }
+  function buildNaverChip() {
+    if (!el.quickRow) return;
+    el.quickRow.innerHTML = "";
+    var picks = naverPicksList();
+    if (!picks.length) { el.quickRow.hidden = true; return; }
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "naver-jump"; btn.id = "naverChip";
+    btn.setAttribute("aria-controls", "naverPicks");
+    btn.setAttribute("aria-label", "네이버 꿀템 " + picks.length + "개 바로 보기");
+    btn.innerHTML = '<span class="naver-jump-dot" aria-hidden="true"></span>네이버 꿀템 ' +
+      '<span class="nj-count">(' + picks.length + ')</span>' +
+      '<span class="nj-go" aria-hidden="true">↓</span>';
+    btn.addEventListener("click", jumpToNaverPicks);
+    el.quickRow.appendChild(btn);
+    el.quickRow.hidden = false;
+  }
   function selectTab(id) {
     state.category = id;
     Array.prototype.forEach.call(el.tabs.querySelectorAll(".tab"), function (b) {
@@ -190,6 +223,7 @@ import { buildComparison } from "./lib/compare.js";
     var stale = daysSince(item.checkedAt) > STALE_DAYS; // 상품별 확인일 기준: 오래된 가격은 '참고가'
     var li = document.createElement("li");
     li.className = "card";
+    li.id = targetElementId(item.id); // 딥링크(?item= / #item-) 착지점
 
     var main = document.createElement("div"); main.className = "card-main";
     var thumb = document.createElement("div"); thumb.className = "thumb"; thumb.setAttribute("aria-hidden", "true");
@@ -224,10 +258,11 @@ import { buildComparison } from "./lib/compare.js";
         var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(item.listPrice) + "원";
         row.appendChild(lp);
       } else {
-        var pm = document.createElement("span"); pm.className = "price-meta"; pm.textContent = shortDate(item.checkedAt) + (stale ? " 기록 · 변동 가능" : " 확인 · 변동 가능");
+        var pm = document.createElement("span"); pm.className = "price-meta"; pm.textContent = "변동 가능";
         row.appendChild(pm);
       }
     }
+    appendCheckDate(row, item.checkedAt);
     info.appendChild(row);
 
     var sig = document.createElement("p"); sig.className = "signal"; sig.textContent = SIGNAL[item.id] || item.priceNote || ""; info.appendChild(sig);
@@ -304,9 +339,26 @@ import { buildComparison } from "./lib/compare.js";
     return col;
   }
 
+  /* 카드마다 확인일(MM/DD 확인)을 checkedAt에서만 만든다 — 날짜를 지어내지 않는다 */
+  function appendCheckDate(row, checkedAt, fallback) {
+    var label = checkDateLabel(checkedAt, fallback);
+    if (!label) return;
+    var cd = document.createElement("span"); cd.className = "check-date"; cd.textContent = label;
+    row.appendChild(cd);
+  }
+
+  function disclosureNote(text, naver) {
+    var p = document.createElement("p");
+    p.className = "cta-note" + (naver ? " cta-note--naver" : "");
+    p.textContent = text;
+    return p;
+  }
+
   function ctaFor(item) {
     var stack = document.createElement("div"); stack.className = "cta-stack";
     var hasLink = typeof item.affiliateUrl === "string" && item.affiliateUrl.trim() !== "";
+    /* 구매 버튼 바로 위에 공정위 고지문 원문 */
+    stack.appendChild(disclosureNote(COUPANG_DISCLOSURE, false));
     if (!hasLink) {
       var btn = document.createElement("button"); btn.type = "button"; btn.className = "cta";
       btn.setAttribute("aria-disabled", "true"); btn.textContent = "쿠팡 링크 준비 중"; stack.appendChild(btn);
@@ -327,6 +379,9 @@ import { buildComparison } from "./lib/compare.js";
   function naverBoxFor(item) {
     var nm = item.naverMeta || {};
     var wrap = document.createElement("div"); wrap.className = "naver-box";
+
+    /* 네이버 구매 버튼 바로 위에 고지문 원문 */
+    wrap.appendChild(disclosureNote(NAVER_DISCLOSURE, true));
 
     var a = document.createElement("a");
     a.className = "cta cta--naver"; a.href = item.naverUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
@@ -521,8 +576,9 @@ import { buildComparison } from "./lib/compare.js";
   }
 
   /* ── 네이버 쇼핑 커넥트 인기 꿀템 (별도 섹션 · 네이버 제휴 링크) ── */
-  function naverPickCard(p) {
+  function naverPickCard(p, nvUpdatedAt) {
     var li = document.createElement("li"); li.className = "card card--naver";
+    li.id = targetElementId(p.id); // 딥링크(?item= / #item-) 착지점
 
     var main = document.createElement("div"); main.className = "card-main";
     var thumb = document.createElement("div"); thumb.className = "thumb"; thumb.setAttribute("aria-hidden", "true");
@@ -548,6 +604,7 @@ import { buildComparison } from "./lib/compare.js";
     if (p.listPrice && p.listPrice > p.price) {
       var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(p.listPrice) + "원"; row.appendChild(lp);
     }
+    appendCheckDate(row, p.checkedAt, nvUpdatedAt);
     info.appendChild(row);
 
     /* 구매자에게 유용한 정보만: 스토어 · 리뷰 수 · 별점 */
@@ -559,6 +616,9 @@ import { buildComparison } from "./lib/compare.js";
     info.appendChild(sig);
 
     main.appendChild(info); li.appendChild(main);
+
+    /* 네이버 구매 버튼 바로 위에 고지문 원문 */
+    li.appendChild(disclosureNote(NAVER_DISCLOSURE, true));
 
     var a = document.createElement("a");
     a.className = "cta cta--naver"; a.href = p.url; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
@@ -578,8 +638,41 @@ import { buildComparison } from "./lib/compare.js";
     if (el.naverSub) el.naverSub.textContent = nv.sub || "";
     if (el.naverDisclosure) el.naverDisclosure.textContent = nv.disclosure || "이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.";
     el.naverList.innerHTML = "";
-    picks.forEach(function (p) { el.naverList.appendChild(naverPickCard(p)); });
+    picks.forEach(function (p) { el.naverList.appendChild(naverPickCard(p, nv.updatedAt)); });
     el.naver.hidden = false;
+  }
+
+  /* ── P0: 딥링크 착지 (?item=<id> 또는 #item-<id>) ── */
+  var targetTimer = null;
+  function clearTargetHighlight() {
+    Array.prototype.forEach.call(document.querySelectorAll(".card.is-target"), function (n) {
+      n.classList.remove("is-target");
+    });
+  }
+  function focusItem(id) {
+    var domId = targetElementId(id);
+    if (!domId) return false;
+    var target = document.getElementById(domId);
+    if (!target && itemById(id) && (state.category !== "all" || state.query)) {
+      /* 필터·검색으로 화면에 없으면 전체 보기로 되돌린 뒤 다시 찾는다 */
+      state.query = ""; if (el.q) el.q.value = "";
+      selectTab("all");
+      target = document.getElementById(domId);
+    }
+    if (!target) { clearTargetHighlight(); return false; }
+    clearTargetHighlight();
+    target.classList.add("is-target");
+    try { target.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    catch (_) { target.scrollIntoView(); }
+    clearTimeout(targetTimer);
+    targetTimer = setTimeout(function () { target.classList.remove("is-target"); }, 12000);
+    return true;
+  }
+  function applyDeepLink() {
+    var id = parseDeepLinkId(location.search || "", location.hash || "");
+    if (id) { focusItem(id); return; }
+    var h = String(location.hash || "").toLowerCase();
+    if (h === "#naver-picks" || h === "#naverpicks") jumpToNaverPicks();
   }
 
   function start(d) {
@@ -590,12 +683,14 @@ import { buildComparison } from "./lib/compare.js";
     dates.sort();
     el.basisDate.textContent = dates.join(" · ");
     el.stamp.textContent = "가격 확인 " + shortDate(data.updatedAt) + (days === 0 ? " · 오늘" : " · " + days + "일 전");
-    buildTabs(); renderCombos(); renderNaverPicks(); render();
+    buildTabs(); buildNaverChip(); renderCombos(); renderNaverPicks(); render();
     var t = null;
     el.q.addEventListener("input", function (e) {
       clearTimeout(t); var v = e.target.value;
       t = setTimeout(function () { state.query = v; render(); }, 120);
     });
+    window.addEventListener("hashchange", applyDeepLink);
+    applyDeepLink();
   }
 
   fetch(DATA_URL, { cache: "no-cache" })

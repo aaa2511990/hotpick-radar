@@ -1,0 +1,292 @@
+// HotPick Radar — P0 UX 최소수정 검증 (딥링크 착지 · 네이버 꿀템 1탭 칩 · 개별 확인일 · 버튼 바로 위 고지문 · naver.me 원형)
+// 실행: /workspace/.runtime/bin/node --test tests/*.test.mjs
+// 실제 app.js를 가벼운 DOM 스텁 위에서 실행해 렌더 결과를 그대로 검사한다.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+import { cleanItemId, targetElementId, parseDeepLinkId, checkDateLabel } from "../lib/ux.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
+const itemsJson = JSON.parse(read("data/items.json"));
+
+const COUPANG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+const NAVER_DISCLOSURE = "이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.";
+
+/* ── 1. 순수 함수: 딥링크 파싱 · 카드 id · 확인일 라벨 ── */
+test("딥링크 파싱 — ?item= 우선, #item- 해시, 잘못된 값은 무시", () => {
+  assert.equal(parseDeepLinkId("?item=np-hair-tint", ""), "np-hair-tint");
+  assert.equal(parseDeepLinkId("?ref=th_p01&item=NewYear-Strawberry", ""), "newyear-strawberry");
+  assert.equal(parseDeepLinkId("", "#item-newyear-strawberry"), "newyear-strawberry");
+  assert.equal(parseDeepLinkId("?ref=th_p01", "#item-np-shower-head"), "np-shower-head");
+  assert.equal(parseDeepLinkId("", "#naver-picks"), "");
+  assert.equal(parseDeepLinkId("?item=<script>", ""), "");
+  assert.equal(parseDeepLinkId("?item=", "#item-"), "");
+  assert.equal(parseDeepLinkId("", ""), "");
+});
+
+test("카드 DOM id — 모든 상품·네이버 픽이 유효한 item-<id>로 변환된다", () => {
+  assert.equal(targetElementId("newyear-strawberry"), "item-newyear-strawberry");
+  assert.equal(targetElementId("np-hair-tint"), "item-np-hair-tint");
+  assert.equal(targetElementId("bad id!"), "");
+  assert.equal(cleanItemId("  NP-HAIR-TINT "), "np-hair-tint");
+
+  const ids = [...itemsJson.items.map((i) => i.id), ...itemsJson.naver.picks.map((p) => p.id)];
+  const domIds = ids.map(targetElementId);
+  assert.equal(domIds.filter((x) => !x).length, 0, "빈 id 없음");
+  assert.equal(new Set(domIds).size, domIds.length, "DOM id 중복 없음");
+});
+
+test("확인일 라벨 — checkedAt만 쓰고, 없을 때만 fallback, 둘 다 없으면 표기하지 않는다", () => {
+  assert.equal(checkDateLabel("2026-12-28"), "12/28 확인");
+  assert.equal(checkDateLabel("2026-12-30"), "12/30 확인");
+  assert.equal(checkDateLabel("2026-11-03"), "11/3 확인");
+  assert.equal(checkDateLabel(undefined, "2026-12-30"), "12/30 확인");
+  assert.equal(checkDateLabel("2026-12-16", "2026-12-30"), "12/16 확인");
+  assert.equal(checkDateLabel("", ""), "");
+  assert.equal(checkDateLabel("아무날", null), "");
+  assert.equal(checkDateLabel("2026-13-40"), "");
+});
+
+/* ── 2. 가벼운 DOM 스텁으로 app.js 실제 렌더 검증 ── */
+function makeEl(tag) {
+  const el = {
+    tagName: String(tag).toUpperCase(),
+    id: "",
+    className: "",
+    children: [],
+    parentNode: null,
+    textContent: "",
+    dataset: {},
+    attrs: {},
+    listeners: {},
+    scrollCalls: 0,
+    lastScroll: null,
+    _html: ""
+  };
+  Object.defineProperty(el, "innerHTML", {
+    get() { return el._html; },
+    set(v) { el._html = String(v); el.children = []; }
+  });
+  el.classList = {
+    add(c) { const s = new Set(el.className.split(/\s+/).filter(Boolean)); s.add(c); el.className = [...s].join(" "); },
+    remove(c) { el.className = el.className.split(/\s+/).filter((x) => x && x !== c).join(" "); },
+    contains(c) { return el.className.split(/\s+/).includes(c); }
+  };
+  el.appendChild = (c) => { if (c) { c.parentNode = el; el.children.push(c); } return c; };
+  el.setAttribute = (k, v) => { el.attrs[k] = String(v); if (k === "id") el.id = String(v); };
+  el.getAttribute = (k) => (k in el.attrs ? el.attrs[k] : null);
+  el.addEventListener = (t, fn) => { (el.listeners[t] = el.listeners[t] || []).push(fn); };
+  el.scrollIntoView = (opts) => { el.scrollCalls += 1; el.lastScroll = opts || null; };
+  el.click = () => (el.listeners.click || []).forEach((fn) => fn({ target: el }));
+  el.descendants = () => {
+    const out = [];
+    (function walk(n) { for (const c of n.children || []) { out.push(c); walk(c); } })(el);
+    return out;
+  };
+  el.querySelectorAll = (sel) => {
+    const classes = sel.split(".").filter(Boolean);
+    return el.descendants().filter((n) => classes.every((c) => n.classList.contains(c)));
+  };
+  return el;
+}
+
+const skeletonIds = [
+  "stampPill", "basisDate", "q", "combosSection", "combosTitle", "comboTrack", "timingBar",
+  "noticeLine", "resultLine", "list", "empty", "naverPicks", "naverPicksTitle", "naverPicksSub",
+  "naverPicksDisclosure", "naverPicksList", "quickRow"
+];
+const skel = Object.fromEntries(skeletonIds.map((id) => { const e = makeEl("div"); e.id = id; return [id, e]; }));
+const tabsEl = makeEl("nav"); tabsEl.className = "tabs";
+const created = [];
+const documentStub = {
+  getElementById(id) {
+    if (skel[id]) return skel[id];
+    for (const s of Object.values(skel)) for (const n of s.descendants()) if (n.id === id) return n;
+    return null;
+  },
+  querySelector(sel) { return sel === ".tabs" ? tabsEl : null; },
+  querySelectorAll(sel) {
+    const classes = sel.split(".").filter(Boolean);
+    const pool = [tabsEl, ...Object.values(skel).flatMap((s) => [s, ...s.descendants()])];
+    return pool.filter((n) => classes.every((c) => n.classList.contains(c)));
+  },
+  createElement(tag) { const e = makeEl(tag); created.push(e); return e; }
+};
+const winListeners = {};
+const sessionMap = new Map();
+const locationStub = { search: "?item=np-hair-tint&ref=th_p01", hash: "" };
+const apiCalls = [];
+
+globalThis.document = documentStub;
+globalThis.window = { addEventListener: (t, fn) => { (winListeners[t] = winListeners[t] || []).push(fn); } };
+globalThis.location = locationStub;
+globalThis.sessionStorage = {
+  getItem: (k) => (sessionMap.has(k) ? sessionMap.get(k) : null),
+  setItem: (k, v) => sessionMap.set(k, String(v))
+};
+globalThis.fetch = async (url, opts) => {
+  apiCalls.push({ url: String(url), opts: opts || {} });
+  if (String(url).includes("items.json")) return { ok: true, status: 200, json: async () => itemsJson };
+  return { ok: true, status: 200, json: async () => ({ ok: true }) };
+};
+
+await import("../app.js");
+await new Promise((r) => setTimeout(r, 30));
+
+const cards = skel.list.children;
+const pickCards = skel.naverPicksList.children;
+const itemCards = Object.fromEntries(cards.map((li) => [li.id, li]));
+const pickCardsById = Object.fromEntries(pickCards.map((li) => [li.id, li]));
+const flat = (n) => n.descendants();
+
+test("렌더 결과 — 쿠팡 25장·네이버 픽 8장 모두 item-<id> 착지 id를 가진다", () => {
+  assert.equal(cards.length, 25);
+  assert.equal(pickCards.length, 8);
+  for (const it of itemsJson.items) assert.ok(itemCards["item-" + it.id], `쿠팡 카드 id ${it.id}`);
+  for (const p of itemsJson.naver.picks) assert.ok(pickCardsById["item-" + p.id], `네이버 픽 카드 id ${p.id}`);
+});
+
+test("고지문 원문이 각 구매 버튼 '바로 위'에 붙는다 (쿠팡·네이버 모두)", () => {
+  let coupangChecked = 0, naverChecked = 0;
+  for (const li of cards) {
+    const stack = li.children.find((c) => c.classList.contains("cta-stack"));
+    assert.ok(stack, "cta-stack 있음");
+    const i = stack.children.findIndex((c) => c.classList.contains("cta"));
+    assert.ok(i > 0, "CTA 있음");
+    const note = stack.children[i - 1];
+    assert.ok(note.classList.contains("cta-note"), "CTA 바로 위가 고지문");
+    assert.equal(note.textContent, COUPANG_DISCLOSURE);
+    coupangChecked++;
+
+    const box = stack.children.find((c) => c.classList.contains("naver-box"));
+    if (box) {
+      const j = box.children.findIndex((c) => c.classList.contains("cta"));
+      assert.ok(j > 0, "네이버 CTA 있음");
+      const nn = box.children[j - 1];
+      assert.ok(nn.classList.contains("cta-note--naver"));
+      assert.equal(nn.textContent, NAVER_DISCLOSURE);
+      naverChecked++;
+      assert.equal(box.children[j].href.startsWith("https://naver.me/"), true);
+    }
+  }
+  assert.equal(coupangChecked, 25);
+  assert.equal(naverChecked, 6, "듀얼 링크 6종 네이버 버튼 위 고지문");
+
+  for (const li of pickCards) {
+    const i = li.children.findIndex((c) => c.classList.contains("cta--naver"));
+    assert.ok(i > 0, "네이버 픽 CTA 있음");
+    const nn = li.children[i - 1];
+    assert.ok(nn.classList.contains("cta-note--naver"));
+    assert.equal(nn.textContent, NAVER_DISCLOSURE);
+    assert.equal(li.children[i].href.startsWith("https://naver.me/"), true);
+  }
+});
+
+test("모든 카드가 checkedAt에서 만든 'MM/DD 확인' 날짜를 표시한다", () => {
+  for (const it of itemsJson.items) {
+    const li = itemCards["item-" + it.id];
+    const cd = flat(li).find((n) => n.classList.contains("check-date"));
+    assert.ok(cd, `${it.id} 확인일 표시`);
+    const [y, m, d] = it.checkedAt.split("-").map(Number);
+    assert.equal(cd.textContent, `${m}/${d} 확인`, `${it.id} 확인일 값`);
+  }
+  for (const p of itemsJson.naver.picks) {
+    const li = pickCardsById["item-" + p.id];
+    const cd = flat(li).find((n) => n.classList.contains("check-date"));
+    assert.ok(cd, `${p.id} 확인일 표시`);
+    const src = p.checkedAt || itemsJson.naver.updatedAt;
+    const [y, m, d] = src.split("-").map(Number);
+    assert.equal(cd.textContent, `${m}/${d} 확인`, `${p.id} 확인일 값`);
+  }
+});
+
+test("네이버 꿀템 1탭 칩 — 동적 개수(8) 표시 · 누르면 네이버 섹션으로 스크롤", () => {
+  assert.equal(skel.quickRow.hidden, false);
+  const chip = skel.quickRow.children[0];
+  assert.ok(chip.classList.contains("naver-jump"));
+  assert.equal(chip.innerHTML.includes("네이버 꿀템"), true);
+  assert.equal(chip.innerHTML.includes("(" + itemsJson.naver.picks.length + ")"), true);
+  assert.equal(chip.getAttribute("aria-controls"), "naverPicks");
+  chip.click();
+  assert.equal(skel.naverPicks.scrollCalls, 1);
+  assert.equal(skel.naverPicks.lastScroll.block, "start");
+});
+
+test("딥링크 착지 — ?item=np-hair-tint 로 들어오면 해당 카드가 강조·중앙 스크롤된다", () => {
+  const target = pickCardsById["item-np-hair-tint"];
+  assert.equal(target.classList.contains("is-target"), true);
+  assert.ok(target.scrollCalls >= 1);
+  assert.equal(target.lastScroll.block, "center");
+  assert.equal(target.lastScroll.behavior, "smooth");
+});
+
+test("딥링크 착지 — ?item=<쿠팡 id> + ?ref= · 해시 변경 · 없는 id 처리", () => {
+  locationStub.search = "?item=newyear-strawberry&ref=th_p01"; locationStub.hash = "";
+  (winListeners.hashchange || []).forEach((fn) => fn());
+  const target = itemCards["item-newyear-strawberry"];
+  assert.equal(target.classList.contains("is-target"), true);
+  assert.equal(pickCardsById["item-np-hair-tint"].classList.contains("is-target"), false, "이전 강조 해제");
+  assert.equal(target.lastScroll.block, "center");
+
+  // 카테고리 필터로 화면에 없는 상품도 전체 보기로 되돌려 착지한다
+  const winterTab = tabsEl.children.find((b) => b.dataset.category === "winter");
+  winterTab.click();
+  assert.equal(skel.list.children.length, 3, "겨울 탭 3개");
+  locationStub.search = ""; locationStub.hash = "#item-living-battery";
+  (winListeners.hashchange || []).forEach((fn) => fn());
+  const back = skel.list.children.find((li) => li.id === "item-living-battery");
+  assert.ok(back, "필터 해제 후 대상 카드 존재");
+  assert.equal(back.classList.contains("is-target"), true);
+
+  // 없는 id는 조용히 무시
+  locationStub.search = "?item=no-such-item"; locationStub.hash = "";
+  (winListeners.hashchange || []).forEach((fn) => fn());
+  assert.equal(documentStub.querySelectorAll(".card.is-target").length, 0);
+});
+
+test("추적 — ?ref=th_p01 이 방문에 실리고, 상품·네이버 클릭에도 같은 ref가 붙는다", () => {
+  const visit = apiCalls.find((c) => c.url === "/api/event" && JSON.parse(c.opts.body).event === "visit");
+  assert.ok(visit, "방문 이벤트 전송");
+  const vb = JSON.parse(visit.opts.body);
+  assert.equal(vb.ref, "th_p01", "?ref=th_p01 보존");
+  assert.match(vb.sid, /^[a-zA-Z0-9_-]{8,32}$/);
+
+  const coupangCta = itemCards["item-newyear-strawberry"].children
+    .find((c) => c.classList.contains("cta-stack")).children.find((c) => c.classList.contains("cta"));
+  coupangCta.click();
+  const pickCta = pickCards[0].children.find((c) => c.classList.contains("cta--naver"));
+  pickCta.click();
+  const clicks = apiCalls.filter((c) => c.url === "/api/event").map((c) => JSON.parse(c.opts.body))
+    .filter((b) => b.event === "product_click");
+  assert.equal(clicks.length, 2);
+  assert.equal(clicks[0].id, "newyear-strawberry");
+  assert.equal(clicks[0].category, "newyear");
+  assert.equal(clicks[0].ref, "th_p01");
+  assert.equal(clicks[1].id, itemsJson.naver.picks[0].id);
+  assert.equal(clicks[1].category, "naver-pick");
+  assert.equal(clicks[1].ref, "th_p01");
+});
+
+/* ── 3. 소스 불변식: naver.me 원형 유지 · 금지 문구 없음 · 고지문 원문 ── */
+test("naver.me 링크에 UTM·쿼리를 붙이지 않고, 금지 문구·내부 수수료 필드가 UI에 없다", () => {
+  for (const it of itemsJson.items.filter((i) => i.naverUrl)) {
+    assert.match(it.naverUrl, /^https:\/\/naver\.me\/[A-Za-z0-9]+$/, it.id);
+  }
+  for (const p of itemsJson.naver.picks) assert.match(p.url, /^https:\/\/naver\.me\/[A-Za-z0-9]+$/, p.id);
+
+  const appJs = read("app.js");
+  assert.ok(appJs.includes('a.href = item.naverUrl;'));
+  assert.ok(appJs.includes('a.href = p.url;'));
+  assert.ok(!/naverUrl\s*[+]|p\.url\s*[+]|searchParams\.(set|append)|utm_[a-z]+\s*=/i.test(appJs), "URL 가공 없음");
+  assert.ok(appJs.includes(COUPANG_DISCLOSURE) && appJs.includes(NAVER_DISCLOSURE));
+  assert.ok(!/\.rate\b|\.expected\b|extraRate|고수수료|예상 수익|수수료율/.test(appJs));
+
+  const html = read("index.html");
+  assert.ok(html.includes(COUPANG_DISCLOSURE) && html.includes(NAVER_DISCLOSURE), "상단·하단 고지문 유지");
+  assert.ok(html.includes('id="quickRow"'), "1탭 칩 컨테이너");
+});
