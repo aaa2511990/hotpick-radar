@@ -51,7 +51,12 @@
     combosTitle: document.getElementById("combosTitle"),
     comboTrack: document.getElementById("comboTrack"),
     timingBar: document.getElementById("timingBar"),
-    q: document.getElementById("q")
+    q: document.getElementById("q"),
+    naver: document.getElementById("naverPicks"),
+    naverTitle: document.getElementById("naverPicksTitle"),
+    naverSub: document.getElementById("naverPicksSub"),
+    naverDisclosure: document.getElementById("naverPicksDisclosure"),
+    naverList: document.getElementById("naverPicksList")
   };
 
   /* ── 0원 자체 카운터 (Cloudflare Pages Functions + KV): 실패해도 화면·링크 이동을 절대 지연·차단하지 않는다 ── */
@@ -115,6 +120,12 @@
   function trackProductClick(item) {
     try {
       sendCounterEvent({ event: "product_click", id: item.id, category: item.category, ref: currentRef() });
+    } catch (_) {}
+  }
+  /* 네이버 링크 클릭은 쿠팡과 구분해 센다: 기존 상품은 'nv-<id>', 신규 픽은 자체 id */
+  function trackNaverClick(idKey, category) {
+    try {
+      sendCounterEvent({ event: "product_click", id: idKey, category: category || "naver-pick", ref: currentRef() });
     } catch (_) {}
   }
   function trackComboClick(comboId, itemId) {
@@ -227,18 +238,63 @@
   }
 
   function ctaFor(item) {
+    var stack = document.createElement("div"); stack.className = "cta-stack";
     var hasLink = typeof item.affiliateUrl === "string" && item.affiliateUrl.trim() !== "";
     if (!hasLink) {
       var btn = document.createElement("button"); btn.type = "button"; btn.className = "cta";
-      btn.setAttribute("aria-disabled", "true"); btn.textContent = "쿠팡 링크 준비 중"; return btn;
+      btn.setAttribute("aria-disabled", "true"); btn.textContent = "쿠팡 링크 준비 중"; stack.appendChild(btn);
+    } else {
+      var a = document.createElement("a");
+      a.className = "cta"; a.href = item.affiliateUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
+      a.innerHTML = "쿠팡에서 지금 가격 보기" + '<span class="ext" aria-hidden="true">↗</span>';
+      a.setAttribute("aria-label", item.name + " 쿠팡에서 지금 가격 보기 (새 창)");
+      /* 클릭 수만 조용히 보낸다: preventDefault·지연 없음 — 링크 이동은 브라우저 기본 동작 그대로 */
+      a.addEventListener("click", function () { trackProductClick(item); });
+      stack.appendChild(a);
     }
+    /* 네이버 쇼핑 커넥트 제휴 링크(발급된 상품만): 쿠팡 링크는 그대로 두고 보조 버튼으로 추가 */
+    if (typeof item.naverUrl === "string" && item.naverUrl.trim() !== "") stack.appendChild(naverBoxFor(item));
+    return stack;
+  }
+
+  function naverBoxFor(item) {
+    var nm = item.naverMeta || {};
+    var wrap = document.createElement("div"); wrap.className = "naver-box";
+
     var a = document.createElement("a");
-    a.className = "cta"; a.href = item.affiliateUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
-    a.innerHTML = "쿠팡에서 지금 가격 보기" + '<span class="ext" aria-hidden="true">↗</span>';
-    a.setAttribute("aria-label", item.name + " 쿠팡에서 지금 가격 보기 (새 창)");
-    /* 클릭 수만 조용히 보낸다: preventDefault·지연 없음 — 링크 이동은 브라우저 기본 동작 그대로 */
-    a.addEventListener("click", function () { trackProductClick(item); });
-    return a;
+    a.className = "cta cta--naver"; a.href = item.naverUrl; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
+    a.innerHTML = "네이버에서 보기" + '<span class="ext" aria-hidden="true">↗</span>';
+    a.setAttribute("aria-label", item.name + " 네이버에서 보기 (새 창)");
+    a.addEventListener("click", function () { trackNaverClick("nv-" + item.id, item.category); });
+    wrap.appendChild(a);
+
+    /* 구매자에게 유용한 정보만: 스토어 · 가격 · 정가 · 할인율 */
+    var bits = ["네이버 쇼핑 커넥트"];
+    if (nm.store) bits.push(nm.store);
+    if (nm.price != null) {
+      var priceText = won(nm.price) + "원";
+      if (nm.listPrice && nm.listPrice > nm.price) priceText = "정가 " + won(nm.listPrice) + "원 → " + priceText;
+      bits.push(priceText);
+      if (nm.discount) bits.push(nm.discount + "% 할인");
+    }
+    var line = document.createElement("p"); line.className = "naver-line"; line.textContent = bits.join(" · ");
+    wrap.appendChild(line);
+
+    var whatBits = [];
+    if (nm.name) whatBits.push(nm.name);
+    if (nm.reviewCount != null) whatBits.push("리뷰 " + won(nm.reviewCount) + "개");
+    if (nm.rating != null) whatBits.push("★" + nm.rating);
+    if (whatBits.length) {
+      var what = document.createElement("p"); what.className = "naver-what";
+      what.textContent = (nm.name ? "연결 상품: " : "") + whatBits.join(" · ");
+      wrap.appendChild(what);
+    }
+    if (nm.match && nm.match !== "exact") {
+      var tag = document.createElement("p"); tag.className = "naver-match";
+      tag.textContent = (nm.match === "substitute" ? "대체 상품" : "비슷한 규격") + (nm.matchNote ? " · " + nm.matchNote : "");
+      wrap.appendChild(tag);
+    }
+    return wrap;
   }
 
   function filtered() {
@@ -397,6 +453,68 @@
     el.combos.hidden = false;
   }
 
+  /* ── 네이버 쇼핑 커넥트 인기 꿀템 (별도 섹션 · 네이버 제휴 링크) ── */
+  function naverPickCard(p) {
+    var li = document.createElement("li"); li.className = "card card--naver";
+
+    var main = document.createElement("div"); main.className = "card-main";
+    var thumb = document.createElement("div"); thumb.className = "thumb"; thumb.setAttribute("aria-hidden", "true");
+    thumb.textContent = p.emoji || "🛍️";
+    main.appendChild(thumb);
+
+    var info = document.createElement("div"); info.className = "info";
+    var meta = document.createElement("div"); meta.className = "meta";
+    var rank = document.createElement("span"); rank.className = "rank"; rank.textContent = p.order; meta.appendChild(rank);
+    if (p.discount) {
+      var chip = document.createElement("span"); chip.className = "chip naver-chip"; chip.textContent = p.discount + "% 할인"; meta.appendChild(chip);
+    }
+    var src = document.createElement("span"); src.className = "cat"; src.textContent = "네이버 쇼핑 커넥트"; meta.appendChild(src);
+    info.appendChild(meta);
+
+    var name = document.createElement("h3"); name.className = "name"; name.textContent = p.name; info.appendChild(name);
+    if (p.point) { var point = document.createElement("p"); point.className = "point"; point.textContent = p.point; info.appendChild(point); }
+
+    var row = document.createElement("div"); row.className = "price-row";
+    var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = "판매가"; row.appendChild(plabel);
+    var price = document.createElement("span"); price.className = "price";
+    price.innerHTML = won(p.price) + '<span class="won">원</span>'; row.appendChild(price);
+    if (p.listPrice && p.listPrice > p.price) {
+      var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(p.listPrice) + "원"; row.appendChild(lp);
+    }
+    info.appendChild(row);
+
+    /* 구매자에게 유용한 정보만: 스토어 · 리뷰 수 · 별점 */
+    var bits = [];
+    if (p.store) bits.push(p.store + (p.brandStore ? " 브랜드 스토어" : ""));
+    if (p.reviewCount != null) bits.push("리뷰 " + won(p.reviewCount) + "개");
+    if (p.rating != null) bits.push("★" + p.rating);
+    var sig = document.createElement("p"); sig.className = "signal"; sig.textContent = bits.join(" · ");
+    info.appendChild(sig);
+
+    main.appendChild(info); li.appendChild(main);
+
+    var a = document.createElement("a");
+    a.className = "cta cta--naver"; a.href = p.url; a.target = "_blank"; a.rel = "noopener sponsored nofollow";
+    a.innerHTML = "네이버에서 보기" + '<span class="ext" aria-hidden="true">↗</span>';
+    a.setAttribute("aria-label", (p.listingName || p.name) + " 네이버에서 보기 (새 창)");
+    a.addEventListener("click", function () { trackNaverClick(p.id, "naver-pick"); });
+    li.appendChild(a);
+    return li;
+  }
+
+  function renderNaverPicks() {
+    if (!el.naver) return;
+    var nv = data && data.naver ? data.naver : null;
+    var picks = nv && Array.isArray(nv.picks) ? nv.picks : [];
+    if (!picks.length) { el.naver.hidden = true; return; }
+    if (nv.title && el.naverTitle) el.naverTitle.textContent = nv.title;
+    if (el.naverSub) el.naverSub.textContent = nv.sub || "";
+    if (el.naverDisclosure) el.naverDisclosure.textContent = nv.disclosure || "이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.";
+    el.naverList.innerHTML = "";
+    picks.forEach(function (p) { el.naverList.appendChild(naverPickCard(p)); });
+    el.naver.hidden = false;
+  }
+
   function start(d) {
     data = d;
     var days = daysSince(data.updatedAt);
@@ -405,7 +523,7 @@
     dates.sort();
     el.basisDate.textContent = dates.join(" · ");
     el.stamp.textContent = "가격 확인 " + shortDate(data.updatedAt) + (days === 0 ? " · 오늘" : " · " + days + "일 전");
-    buildTabs(); renderCombos(); render();
+    buildTabs(); renderCombos(); renderNaverPicks(); render();
     var t = null;
     el.q.addEventListener("input", function (e) {
       clearTimeout(t); var v = e.target.value;

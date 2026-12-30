@@ -13,6 +13,10 @@
   --good-text: #175C2D;
   --warn-bg: #FFF4D6;
   --warn-text: #6B4A00;
+  --naver: #03C75A;
+  --naver-dark: #02993F;
+  --naver-soft: #E8F8EF;
+  --naver-ink: #0B5E2A;
   --radius: 16px;
   --wrap: 1040px;
 }
@@ -192,6 +196,29 @@ body {
 .cta:focus-visible { outline: 3px solid rgba(217, 58, 32, .5); outline-offset: 2px; }
 .cta[aria-disabled="true"] { background: #EDEFF2; color: #5B6470; cursor: not-allowed; }
 .cta .ext { font-size: 13px; font-weight: 700; }
+
+/* ── 듀얼 링크: 쿠팡 CTA 아래 네이버 쇼핑 커넥트 보조 버튼 ── */
+.cta-stack { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.cta-stack > .cta { margin-top: 0; }
+.cta--naver { background: var(--naver); }
+.cta--naver:hover { background: var(--naver-dark); }
+.cta--naver:focus-visible { outline: 3px solid rgba(3, 199, 90, .5); outline-offset: 2px; }
+.naver-box { display: flex; flex-direction: column; gap: 3px; }
+.naver-line { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.naver-what { margin: 0; font-size: 11.5px; color: #3D454F; line-height: 1.4; }
+.naver-match { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--warn-text); background: var(--warn-bg); border-radius: 8px; padding: 4px 8px; line-height: 1.4; }
+
+/* ── 네이버 인기 꿀템 섹션 ── */
+.naver-picks { margin-top: 26px; }
+.naver-picks[hidden] { display: none; }
+.naver-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin: 0 2px 4px; }
+.naver-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.naver-sub { font-size: 11.5px; color: var(--muted); }
+.naver-disclosure { margin: 0 2px 8px; font-size: 12px; font-weight: 700; color: var(--naver-ink); }
+.card--naver { border-top: 3px solid var(--naver); }
+.card--naver .signal { white-space: normal; }
+.naver-chip { color: var(--naver-ink); background: var(--naver-soft); }
+.disclosure--naver { color: var(--naver-ink); }
 
 .empty { margin: 20px 0; padding: 24px 14px; text-align: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; }
 

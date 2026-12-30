@@ -58,6 +58,18 @@ async function loadCatalog(env, request) {
           for (const it of data.items) {
             if (it && typeof it.id === "string") {
               items[it.id] = { name: typeof it.name === "string" ? it.name : it.id, category: typeof it.category === "string" ? it.category : "" };
+              // 네이버 쇼핑 커넥트 링크 클릭은 'nv-<id>'로 셈 → 이름은 연결된 네이버 상품명으로 표시
+              if (typeof it.naverUrl === "string" && it.naverUrl.trim() !== "") {
+                const nm = it.naverMeta && typeof it.naverMeta.name === "string" ? it.naverMeta.name : it.name;
+                items["nv-" + it.id] = { name: (nm || it.id) + " (네이버)", category: typeof it.category === "string" ? it.category : "" };
+              }
+            }
+          }
+        }
+        if (data && data.naver && Array.isArray(data.naver.picks)) {
+          for (const p of data.naver.picks) {
+            if (p && typeof p.id === "string") {
+              items[p.id] = { name: typeof p.name === "string" ? p.name : p.id, category: "naver-pick" };
             }
           }
         }
