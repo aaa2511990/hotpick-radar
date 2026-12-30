@@ -1,6 +1,6 @@
 /* HotPick Radar — 리뉴얼 운영 코드 (2026-12-28) */
 import { buildComparison } from "./lib/compare.js";
-import { parseDeepLinkId, targetElementId, checkDateLabel } from "./lib/ux.js";
+import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge } from "./lib/ux.js";
 
 (function () {
   "use strict";
@@ -660,6 +660,17 @@ import { parseDeepLinkId, targetElementId, checkDateLabel } from "./lib/ux.js";
       n.classList.remove("is-target");
     });
   }
+  /* 딥링크 착지: 스무스 스크롤 없이 즉시 · 스티키 헤더 바로 아래(block: "start")로.
+   * scroll-margin-top(styles.css)이 헤더 높이만큼 비워 둔 자리에 카드 상단이 붙는다. */
+  function landOnTarget(target) {
+    try {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    } catch (_) {
+      /* "instant"를 모르는 브라우저: auto(즉시)로 상단 정렬, 그것도 안 되면 기본 동작 */
+      try { target.scrollIntoView({ behavior: "auto", block: "start" }); }
+      catch (_2) { target.scrollIntoView(true); }
+    }
+  }
   function focusItem(id) {
     var domId = targetElementId(id);
     if (!domId) return false;
@@ -673,8 +684,7 @@ import { parseDeepLinkId, targetElementId, checkDateLabel } from "./lib/ux.js";
     if (!target) { clearTargetHighlight(); return false; }
     clearTargetHighlight();
     target.classList.add("is-target");
-    try { target.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    catch (_) { target.scrollIntoView(); }
+    landOnTarget(target);
     clearTimeout(targetTimer);
     targetTimer = setTimeout(function () { target.classList.remove("is-target"); }, 12000);
     return true;
@@ -688,12 +698,12 @@ import { parseDeepLinkId, targetElementId, checkDateLabel } from "./lib/ux.js";
 
   function start(d) {
     data = d;
-    var days = daysSince(data.updatedAt);
     var dates = [];
     data.items.forEach(function (it) { if (dates.indexOf(it.checkedAt) === -1) dates.push(it.checkedAt); });
     dates.sort();
     el.basisDate.textContent = dates.join(" · ");
-    el.stamp.textContent = "가격 확인 " + shortDate(data.updatedAt) + (days === 0 ? " · 오늘" : " · " + days + "일 전");
+    /* 헤더 배지: data.updatedAt·data.naver.updatedAt에서만 만든다 (하드코딩 날짜 없음) */
+    el.stamp.textContent = headerDateBadge(data.updatedAt, data.naver && data.naver.updatedAt) || "쿠팡·네이버 확인일";
     buildTabs(); buildNaverChip(); renderCombos(); renderNaverPicks(); render();
     var t = null;
     el.q.addEventListener("input", function (e) {

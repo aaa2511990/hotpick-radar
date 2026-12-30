@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-import { cleanItemId, targetElementId, parseDeepLinkId, checkDateLabel } from "../lib/ux.js";
+import { cleanItemId, targetElementId, parseDeepLinkId, checkDateLabel, mmdd, headerDateBadge } from "../lib/ux.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -50,6 +50,16 @@ test("확인일 라벨 — checkedAt만 쓰고, 없을 때만 fallback, 둘 다 
   assert.equal(checkDateLabel("", ""), "");
   assert.equal(checkDateLabel("아무날", null), "");
   assert.equal(checkDateLabel("2026-13-40"), "");
+});
+
+test("헤더 확인일 배지 — data.updatedAt·data.naver.updatedAt만으로 '쿠팡 MM/DD · 네이버 MM/DD'를 만든다", () => {
+  assert.equal(mmdd("2026-12-28"), "12/28");
+  assert.equal(mmdd("2026-01-05"), "01/05");
+  assert.equal(mmdd("2026-13-40"), "");
+  assert.equal(headerDateBadge("2026-12-28", "2026-12-30"), "쿠팡 12/28 · 네이버 12/30");
+  assert.equal(headerDateBadge("2026-12-28", null), "쿠팡 12/28");
+  assert.equal(headerDateBadge("", "2026-12-30"), "네이버 12/30");
+  assert.equal(headerDateBadge(undefined, undefined), "");
 });
 
 /* ── 2. 가벼운 DOM 스텁으로 app.js 실제 렌더 검증 ── */
@@ -235,12 +245,17 @@ test("네이버 꿀템 1탭 칩 — 동적 개수(8) 표시 · 누르면 네이�
   assert.equal(skel.naverPicks.lastScroll.block, "start");
 });
 
-test("딥링크 착지 — ?item=np-hair-tint 로 들어오면 해당 카드가 강조·중앙 스크롤된다", () => {
+test("딥링크 착지 — ?item=np-hair-tint 로 들어오면 해당 카드가 헤더 바로 아래(상단)로 즉시 스크롤된다", () => {
   const target = pickCardsById["item-np-hair-tint"];
   assert.equal(target.classList.contains("is-target"), true);
   assert.ok(target.scrollCalls >= 1);
-  assert.equal(target.lastScroll.block, "center");
-  assert.equal(target.lastScroll.behavior, "smooth");
+  assert.equal(target.lastScroll.block, "start");
+  assert.equal(target.lastScroll.behavior, "instant");
+});
+
+test("헤더 배지 — 렌더 후 data.updatedAt·data.naver.updatedAt 기준 '쿠팡 12/28 · 네이버 12/30'", () => {
+  assert.equal(skel.stampPill.textContent, headerDateBadge(itemsJson.updatedAt, itemsJson.naver.updatedAt));
+  assert.equal(skel.stampPill.textContent, "쿠팡 12/28 · 네이버 12/30");
 });
 
 test("딥링크 착지 — ?item=<쿠팡 id> + ?ref= · 해시 변경 · 없는 id 처리", () => {
@@ -249,7 +264,8 @@ test("딥링크 착지 — ?item=<쿠팡 id> + ?ref= · 해시 변경 · 없는 
   const target = itemCards["item-newyear-strawberry"];
   assert.equal(target.classList.contains("is-target"), true);
   assert.equal(pickCardsById["item-np-hair-tint"].classList.contains("is-target"), false, "이전 강조 해제");
-  assert.equal(target.lastScroll.block, "center");
+  assert.equal(target.lastScroll.block, "start");
+  assert.equal(target.lastScroll.behavior, "instant");
 
   // 카테고리 필터로 화면에 없는 상품도 전체 보기로 되돌려 착지한다
   const winterTab = tabsEl.children.find((b) => b.dataset.category === "winter");
@@ -307,4 +323,38 @@ test("naver.me 링크에 UTM·쿼리를 붙이지 않고, 금지 문구·내부 
   const html = read("index.html");
   assert.ok(html.includes(COUPANG_DISCLOSURE) && html.includes(NAVER_DISCLOSURE), "상단·하단 고지문 유지");
   assert.ok(html.includes('id="quickRow"'), "1탭 칩 컨테이너");
+});
+
+/* ── 4. 공통 고지문 위치 · 헤더 배지 · 착지 스크롤 불변식 ── */
+test("공통 고지문(#noticeLine)이 '같이 사면 좋은 조합 4선'(#combosSection)보다 위에 렌더된다", () => {
+  const html = read("index.html");
+  const noticeAt = html.indexOf('id="noticeLine"');
+  const combosAt = html.indexOf('id="combosSection"');
+  const cardsAt = html.indexOf('id="list"');
+  assert.ok(noticeAt > 0 && combosAt > 0 && cardsAt > 0);
+  assert.ok(noticeAt < combosAt, "고지문이 조합 캐러셀보다 먼저(위)에 있다");
+  assert.ok(combosAt < cardsAt, "조합 캐러셀은 상품 목록보다 위");
+  const noticeBlock = html.slice(noticeAt, combosAt);
+  // 공통 고지문은 두 원문을 " · "로 이어 붙인 한 줄(첫 문장 마침표 자리에 구분점)
+  assert.ok(noticeBlock.includes(COUPANG_DISCLOSURE.replace(/\.$/, "")), "공통 고지문에 쿠팡 원문");
+  assert.ok(noticeBlock.includes(NAVER_DISCLOSURE.replace(/\.$/, "")), "공통 고지문에 네이버 원문");
+  assert.ok(html.includes('id="quickRow"') && html.indexOf('id="quickRow"') < noticeAt, "1탭 칩 아래·조합 위");
+});
+
+test("헤더 배지·딥링크 착지 — 정적 날짜 하드코딩 없음 · instant/start · scroll-margin-top", () => {
+  const html = read("index.html");
+  const pill = html.slice(html.indexOf('id="stampPill"'), html.indexOf("</span>", html.indexOf('id="stampPill"')));
+  assert.ok(!/\d{1,2}\/\d{1,2}/.test(pill), `헤더 배지에 정적 날짜 없음: ${pill}`);
+  assert.ok(!/\d{4}-\d{2}-\d{2}/.test(pill), "헤더 배지에 정적 ISO 날짜 없음");
+
+  const appJs = read("app.js");
+  assert.ok(appJs.includes('behavior: "instant", block: "start"'), "즉시 상단 정렬 착지");
+  assert.ok(!/scrollIntoView\(\{[^}]*block:\s*"center"/.test(appJs), "center 정렬 스크롤 없음");
+
+  const css = read("styles.css");
+  const m = css.match(/\.card\s*\{ scroll-margin-top:\s*(\d+)px; \}/);
+  assert.ok(m, ".card scroll-margin-top 지정");
+  const smt = Number(m[1]);
+  assert.ok(smt >= 58 && smt <= 62, `모바일 scroll-margin-top ${smt}px: 카드 강조 테두리(smt-6)가 헤더(53px) 아래 · 이전 카드 끝(smt-10)이 헤더에 덮임`);
+  assert.match(css, /@media \(min-width: 860px\)[\s\S]*\.card \{ padding: 14px; scroll-margin-top: 66px; \}/, "데스크톱 헤더(57px) 보정");
 });
