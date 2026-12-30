@@ -122,6 +122,40 @@
         "reviewCount": 26428,
         "url": "https://naver.me/xaTtRBHY",
         "checkedAt": "2026-12-30"
+      },
+      {
+        "id": "np-ansung-tangmyun",
+        "order": 7,
+        "name": "농심 안성탕면 라면 125g 5개입",
+        "listingName": "메가마트 농심 안성탕면 라면 125gx5개",
+        "store": "메가마트 동래점",
+        "brandStore": false,
+        "emoji": "🍜",
+        "point": "개당 750원 · 배송비 3,000원(3만원 이상 무료)",
+        "price": 3750,
+        "rate": 5,
+        "expected": 187,
+        "rating": 5,
+        "reviewCount": 2,
+        "url": "https://naver.me/FuNfrQoT",
+        "checkedAt": "2026-12-30"
+      },
+      {
+        "id": "np-chanel-coco-gloss-442",
+        "order": 8,
+        "name": "샤넬 루쥬 코코 글로스 틴트 5.5g 442호 악세수아르",
+        "listingName": "샤넬 루쥬 코코 글로스 틴트 5.5g",
+        "store": "도쿄라움",
+        "brandStore": false,
+        "emoji": "💄",
+        "point": "442호 악세수아르 · 5.5g · 해외직배송 7~10일",
+        "price": 76000,
+        "rate": 5,
+        "expected": 3800,
+        "rating": null,
+        "reviewCount": 0,
+        "url": "https://naver.me/FkaBgP4N",
+        "checkedAt": "2026-12-30"
       }
     ]
   },

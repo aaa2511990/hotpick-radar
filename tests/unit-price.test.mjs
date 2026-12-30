@@ -117,6 +117,6 @@ test("내부 수수료 필드는 UI에 없다 · 고지문·naver.me 링크 원�
 
   // naver.me 링크에 UTM 등 쿼리 문자열을 붙이지 않는다
   for (const it of dualItems) assert.match(it.naverUrl, /^https:\/\/naver\.me\/[A-Za-z0-9]+$/, it.id);
-  assert.equal(itemsJson.naver.picks.length, 6);
+  assert.equal(itemsJson.naver.picks.length, 8);
   for (const p of itemsJson.naver.picks) assert.match(p.url, /^https:\/\/naver\.me\/[A-Za-z0-9]+$/, p.id);
 });
