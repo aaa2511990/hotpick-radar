@@ -151,6 +151,24 @@ test("렌더 결과 — 쿠팡 25장·네이버 픽 8장 모두 item-<id> 착지
   for (const p of itemsJson.naver.picks) assert.ok(pickCardsById["item-" + p.id], `네이버 픽 카드 id ${p.id}`);
 });
 
+test("네이버 픽 8종 — 연출 썸네일 <img>(loading=lazy · alt=\"\")와 '연출' 라벨이 붙는다", () => {
+  for (const p of itemsJson.naver.picks) {
+    const li = pickCardsById["item-" + p.id];
+    const thumb = flat(li).find((n) => n.classList.contains("thumb"));
+    assert.ok(thumb, `${p.id}: 썸네일 컨테이너`);
+    assert.equal(thumb.classList.contains("thumb--photo"), true, `${p.id}: 사진 썸네일 클래스`);
+    const img = thumb.children.find((c) => c.tagName === "IMG");
+    assert.ok(img, `${p.id}: <img> 렌더`);
+    assert.equal(img.src, p.thumb, `${p.id}: 썸네일 경로`);
+    assert.equal(img.loading, "lazy", `${p.id}: 지연 로딩`);
+    assert.equal(img.alt, "", `${p.id}: 장식 대체텍스트`);
+    const tag = thumb.children.find((c) => c.classList.contains("thumb-tag"));
+    assert.ok(tag, `${p.id}: '연출' 라벨`);
+    assert.equal(tag.textContent, "연출");
+    assert.equal(thumb.textContent, "", `${p.id}: 이모지 텍스트 없음`);
+  }
+});
+
 test("고지문 원문이 각 구매 버튼 '바로 위'에 붙는다 (쿠팡·네이버 모두)", () => {
   let coupangChecked = 0, naverChecked = 0;
   for (const li of cards) {

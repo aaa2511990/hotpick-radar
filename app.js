@@ -582,7 +582,18 @@ import { parseDeepLinkId, targetElementId, checkDateLabel } from "./lib/ux.js";
 
     var main = document.createElement("div"); main.className = "card-main";
     var thumb = document.createElement("div"); thumb.className = "thumb"; thumb.setAttribute("aria-hidden", "true");
-    thumb.textContent = p.emoji || "🛍️";
+    if (typeof p.thumb === "string" && p.thumb.trim() !== "") {
+      /* 자체 제작 연출 썸네일 (실제 패키지 아님 · '연출' 미세 라벨 병기) */
+      thumb.className = "thumb thumb--photo";
+      var img = document.createElement("img");
+      img.src = p.thumb; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      img.width = 320; img.height = 320;
+      thumb.appendChild(img);
+      var tag = document.createElement("span"); tag.className = "thumb-tag"; tag.textContent = "연출";
+      thumb.appendChild(tag);
+    } else {
+      thumb.textContent = p.emoji || "🛍️";
+    }
     main.appendChild(thumb);
 
     var info = document.createElement("div"); info.className = "info";

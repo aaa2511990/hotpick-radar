@@ -242,6 +242,16 @@ body {
 .naver-disclosure { margin: 0 2px 8px; font-size: 12px; font-weight: 700; color: var(--naver-ink); }
 .card--naver { border-top: 3px solid var(--naver); }
 .card--naver .signal { white-space: normal; }
+/* 네이버 픽 자체 제작 연출 썸네일 + '연출' 미세 라벨 */
+.card--naver .thumb--photo { position: relative; overflow: hidden; background: #F1ECE4; }
+.card--naver .thumb--photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-tag {
+  position: absolute; right: 4px; bottom: 4px; pointer-events: none;
+  padding: 1px 4px; border-radius: 5px; letter-spacing: 0;
+  background: rgba(20, 23, 26, .58); color: #fff;
+  font-size: 9.5px; font-weight: 700; line-height: 1.3;
+}
+.naver-thumb-note { margin: -2px 2px 10px; font-size: 11px; color: #4E5763; line-height: 1.4; }
 .naver-chip { color: var(--naver-ink); background: var(--naver-soft); }
 .disclosure--naver { color: var(--naver-ink); }
 
