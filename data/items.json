@@ -2,7 +2,7 @@
   "siteName": "HotPick Radar",
   "tagline": "오늘의 인기템",
   "updatedAt": "2026-12-31",
-  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 13종 · 2026-12-31 추가 1종(탐사 고양이 간식, 로켓배송 웹 확인가) · 기존 12종: 2026-12-16 rankingbox.kr(쿠팡 파트너스 API) 기록값 · 펩시제로: 2026-11-03 기록 참고가",
+  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 12종 · 2026-12-31 추가 4종(탐사 고양이 간식, 로켓배송 웹 확인가 · 차량·한파 3종, 대표 제공 링크 확인가) · 홈플래닛 가습기: 2026-12-16 rankingbox.kr 기록값을 2026-12-31 대표 제공 링크로 갱신 · 2026-12-16 rankingbox.kr(쿠팡 파트너스 API) 기록값 11종 · 펩시제로: 2026-11-03 기록 참고가",
   "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
   "naver": {
     "updatedAt": "2026-12-30",
@@ -611,8 +611,8 @@
       "priceNote": "58일 기록 중 74%는 지금보다 비쌌어요 (최저 21,990원)",
       "sourceRank": "쿠팡 가전디지털 26위 (최고 1위)",
       "searchKeyword": "홈플래닛 초음파 가습기 4L",
-      "affiliateUrl": "https://link.coupang.com/a/jwdLiw8C28",
-      "checkedAt": "2026-12-16"
+      "affiliateUrl": "https://link.coupang.com/a/jVU5St4kWi",
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "winter-hotpack",
@@ -647,6 +647,54 @@
       "searchKeyword": "한일의료기 탄소열선 전기요 HL-D205",
       "affiliateUrl": "https://link.coupang.com/a/jwdQQ5I0mi",
       "checkedAt": "2026-12-16"
+    },
+    {
+      "id": "winter-frost-cover",
+      "category": "winter",
+      "order": 4,
+      "name": "탐사 차량용 성에방지 커버",
+      "point": "아침 성에·서리 막아 주는 차량용 성에방지 커버",
+      "badge": "차량 한파템",
+      "emoji": "🚗",
+      "price": 7590,
+      "priceNote": "12/31 확인가 · 차량/한파",
+      "sourceRank": "대표 직접 선정 (2026-12-31)",
+      "searchKeyword": "탐사 차량용 성에방지 커버",
+      "affiliateUrl": "https://link.coupang.com/a/jVUZLIycAS",
+      "checkedAt": "2026-12-31"
+    },
+    {
+      "id": "winter-ice-scraper",
+      "category": "winter",
+      "order": 5,
+      "name": "엑스핏 차량용 성에제거기",
+      "point": "차량 성에·서리 제거기",
+      "badge": "차량 한파템",
+      "emoji": "🧊",
+      "price": 6790,
+      "priceNote": "12/31 확인가 · 차량/한파",
+      "sourceRank": "대표 직접 선정 (2026-12-31)",
+      "searchKeyword": "엑스핏 차량용 성에제거기",
+      "affiliateUrl": "https://link.coupang.com/a/jVU157gC5I",
+      "checkedAt": "2026-12-31"
+    },
+    {
+      "id": "winter-washer-fluid",
+      "category": "winter",
+      "order": 6,
+      "name": "불스원 레인OK 워셔액 2개",
+      "point": "불스원 레인OK 워셔액 2개 묶음",
+      "badge": "차량 한파템",
+      "emoji": "🧴",
+      "price": 7730,
+      "priceNote": "12/31 확인가 · 차량/한파",
+      "sourceRank": "대표 직접 선정 (2026-12-31)",
+      "searchKeyword": "불스원 레인OK 워셔액 2개",
+      "affiliateUrl": "https://link.coupang.com/a/jVU4brPawe",
+      "unitPrice": {
+        "count": 2
+      },
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "pet-cat-treat",

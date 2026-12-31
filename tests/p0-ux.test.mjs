@@ -154,8 +154,8 @@ const itemCards = Object.fromEntries(cards.map((li) => [li.id, li]));
 const pickCardsById = Object.fromEntries(pickCards.map((li) => [li.id, li]));
 const flat = (n) => n.descendants();
 
-test("렌더 결과 — 쿠팡 26장·네이버 픽 8장 모두 item-<id> 착지 id를 가진다", () => {
-  assert.equal(cards.length, 26);
+test("렌더 결과 — 쿠팡 29장·네이버 픽 8장 모두 item-<id> 착지 id를 가진다", () => {
+  assert.equal(cards.length, 29);
   assert.equal(pickCards.length, 8);
   for (const it of itemsJson.items) assert.ok(itemCards["item-" + it.id], `쿠팡 카드 id ${it.id}`);
   for (const p of itemsJson.naver.picks) assert.ok(pickCardsById["item-" + p.id], `네이버 픽 카드 id ${p.id}`);
@@ -202,7 +202,7 @@ test("고지문 원문이 각 구매 버튼 '바로 위'에 붙는다 (쿠팡·�
       assert.equal(box.children[j].href.startsWith("https://naver.me/"), true);
     }
   }
-  assert.equal(coupangChecked, 26);
+  assert.equal(coupangChecked, 29);
   assert.equal(naverChecked, 6, "듀얼 링크 6종 네이버 버튼 위 고지문");
 
   for (const li of pickCards) {
@@ -288,6 +288,48 @@ test("신규 반려동물 상품 카드 — 실물 사진 썸네일 · 단위가
   assert.ok(cta.rel.includes("sponsored"));
 });
 
+test("신규 차량·한파 3종 + 홈플래닛 가습기 링크 갱신 — 카드 렌더·단위가격 · 중복 카드 없음", () => {
+  assert.equal(itemsJson.items.length, 29);
+  const expected = {
+    "winter-frost-cover": { url: "https://link.coupang.com/a/jVUZLIycAS", price: 7590, name: "탐사 차량용 성에방지 커버" },
+    "winter-ice-scraper": { url: "https://link.coupang.com/a/jVU157gC5I", price: 6790, name: "엑스핏 차량용 성에제거기" },
+    "winter-washer-fluid": { url: "https://link.coupang.com/a/jVU4brPawe", price: 7730, name: "불스원 레인OK 워셔액 2개" },
+    "winter-humidifier": { url: "https://link.coupang.com/a/jVU5St4kWi", price: 23690, name: "홈플래닛 초음파 가습기 4L" }
+  };
+  for (const [id, exp] of Object.entries(expected)) {
+    const it = itemsJson.items.find((x) => x.id === id);
+    assert.ok(it, `${id} 항목 존재`);
+    assert.equal(it.category, "winter");
+    assert.equal(it.name, exp.name);
+    assert.equal(it.price, exp.price);
+    assert.equal(it.affiliateUrl, exp.url);
+    assert.equal(it.checkedAt, "2026-12-31");
+    const li = itemCards["item-" + id];
+    assert.ok(li, `${id} 카드 렌더`);
+    const cta = flat(li).find((c) => c.classList.contains("cta"));
+    assert.equal(cta.href, exp.url, `${id} CTA 링크`);
+    assert.ok(cta.rel.includes("sponsored"));
+    const cd = flat(li).find((n) => n.classList.contains("check-date"));
+    assert.equal(cd.textContent, "12/31 확인", `${id} 확인일`);
+  }
+
+  // 워셔액 2개 → 개당 약 3,865원 (확인된 개수만 계산, 용량은 넣지 않음)
+  const unit = flat(itemCards["item-winter-washer-fluid"]).find((n) => n.classList.contains("unit-price"));
+  assert.ok(unit, "워셔액 .unit-price 렌더");
+  assert.equal(unit.textContent, "개당 약 3,865원");
+  for (const id of ["winter-frost-cover", "winter-ice-scraper"]) {
+    assert.equal(flat(itemCards["item-" + id]).find((n) => n.classList.contains("unit-price")), undefined, `${id} 단위가격 없음`);
+  }
+
+  // 홈플래닛 초음파 가습기 4L 카드는 1장만 (중복 카드 없음)
+  const humidifierCards = cards.filter((li) => {
+    const nm = flat(li).find((n) => n.classList.contains("name"));
+    return nm && nm.textContent === "홈플래닛 초음파 가습기 4L";
+  });
+  assert.equal(humidifierCards.length, 1);
+  assert.equal(humidifierCards[0].id, "item-winter-humidifier");
+});
+
 test("딥링크 착지 — ?item=<쿠팡 id> + ?ref= · 해시 변경 · 없는 id 처리", () => {
   locationStub.search = "?item=newyear-strawberry&ref=th_p01"; locationStub.hash = "";
   (winListeners.hashchange || []).forEach((fn) => fn());
@@ -300,7 +342,7 @@ test("딥링크 착지 — ?item=<쿠팡 id> + ?ref= · 해시 변경 · 없는 
   // 카테고리 필터로 화면에 없는 상품도 전체 보기로 되돌려 착지한다
   const winterTab = tabsEl.children.find((b) => b.dataset.category === "winter");
   winterTab.click();
-  assert.equal(skel.list.children.length, 3, "겨울 탭 3개");
+  assert.equal(skel.list.children.length, 6, "겨울 탭 6개");
   locationStub.search = ""; locationStub.hash = "#item-living-battery";
   (winListeners.hashchange || []).forEach((fn) => fn());
   const back = skel.list.children.find((li) => li.id === "item-living-battery");

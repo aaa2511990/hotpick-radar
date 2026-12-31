@@ -377,11 +377,12 @@ test("KST 날짜 경계와 입력 정규화 함수", () => {
 });
 
 /* ────────────────────────────── 8. items.json 교정 검증 ────────────────────────────── */
-test("items.json — 26종 · 쿠팡 링크 26/26 유일 · 2026-12-28 교정 매핑 + 12-31 반려동물 1종", () => {
-  assert.equal(itemsJson.items.length, 26);
+test("items.json — 29종 · 쿠팡 링크 29/29 유일 · 2026-12-28 교정 매핑 + 12-31 반려동물 1종·차량/한파 3종", () => {
+  assert.equal(itemsJson.items.length, 29);
   const urls = itemsJson.items.map((it) => it.affiliateUrl);
   assert.ok(urls.every((u) => typeof u === "string" && u.startsWith("https://link.coupang.com/a/")));
-  assert.equal(new Set(urls).size, 26, "중복 링크 0");
+  assert.equal(new Set(urls).size, 29, "중복 링크 0");
+  assert.equal(new Set(itemsJson.items.map((it) => it.name)).size, 29, "중복 상품명 0 (가습기 카드 1장만)");
 
   const short = (id) => itemById[id].affiliateUrl.split("/").pop();
   // newyear 5종 역순 교정
@@ -402,6 +403,31 @@ test("items.json — 26종 · 쿠팡 링크 26/26 유일 · 2026-12-28 교정 �
   assert.equal(short("grocery-pepsi-zero"), "jQLGJWNIw8");
   // 2026-12-31 신규 반려동물 1종 (대표 제공 단축링크 그대로)
   assert.equal(short("pet-cat-treat"), "jVT6SWcILs");
+  // 2026-12-31 신규 차량·한파 3종 (대표 제공 단축링크 그대로)
+  assert.equal(short("winter-frost-cover"), "jVUZLIycAS");
+  assert.equal(short("winter-ice-scraper"), "jVU157gC5I");
+  assert.equal(short("winter-washer-fluid"), "jVU4brPawe");
+  // 2026-12-31 홈플래닛 가습기: 기존 링크(jwdLiw8C28) → 대표 제공 새 링크로 교체 (같은 상품, 카드 1장)
+  assert.equal(short("winter-humidifier"), "jVU5St4kWi");
+  assert.ok(!urls.some((u) => u.endsWith("/jwdLiw8C28")), "가습기 옛 링크 제거");
+  assert.equal(itemsJson.items.filter((it) => it.name === "홈플래닛 초음파 가습기 4L").length, 1);
+
+  // 2026-12-31 추가 3종 · 가습기 갱신 값
+  for (const [id, name, price] of [
+    ["winter-frost-cover", "탐사 차량용 성에방지 커버", 7590],
+    ["winter-ice-scraper", "엑스핏 차량용 성에제거기", 6790],
+    ["winter-washer-fluid", "불스원 레인OK 워셔액 2개", 7730]
+  ]) {
+    assert.equal(itemById[id].name, name);
+    assert.equal(itemById[id].price, price);
+    assert.equal(itemById[id].category, "winter");
+    assert.equal(itemById[id].checkedAt, "2026-12-31");
+  }
+  assert.equal(itemById["winter-washer-fluid"].unitPrice.count, 2);
+  assert.equal(itemById["winter-frost-cover"].unitPrice, undefined);
+  assert.equal(itemById["winter-ice-scraper"].unitPrice, undefined);
+  assert.equal(itemById["winter-humidifier"].price, 23690);
+  assert.equal(itemById["winter-humidifier"].checkedAt, "2026-12-31");
 
   assert.equal(itemById["grocery-coffee-mix"].name, "모카씨엔티 골드 마일드 커피믹스 12g 330개입");
   assert.equal(itemById["grocery-coffee-mix"].price, 36240);
