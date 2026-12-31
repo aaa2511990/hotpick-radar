@@ -215,13 +215,21 @@ test("고지문 원문이 각 구매 버튼 '바로 위'에 붙는다 (쿠팡·�
   }
 });
 
-test("모든 카드가 checkedAt에서 만든 'MM/DD 확인' 날짜를 표시한다", () => {
+test("카드는 가격 확인된 상품은 checkedAt에서 만든 'MM/DD 확인' 날짜를, 가격 미확인 상품(priceVerified:false)은 '쿠팡에서 가격 확인' 배지를 표시한다", () => {
   for (const it of itemsJson.items) {
     const li = itemCards["item-" + it.id];
     const cd = flat(li).find((n) => n.classList.contains("check-date"));
-    assert.ok(cd, `${it.id} 확인일 표시`);
-    const [y, m, d] = it.checkedAt.split("-").map(Number);
-    assert.equal(cd.textContent, `${m}/${d} 확인`, `${it.id} 확인일 값`);
+    assert.ok(cd, `${it.id} 확인일/배지 표시`);
+    if (it.priceVerified === false) {
+      // 낡은 날짜(12/16 확인 등) 대신 '쿠팡에서 가격 확인' 배지 — 지어낸 확인일을 보여 주지 않는다
+      assert.equal(cd.textContent, "쿠팡에서 가격 확인", `${it.id} 미확인 배지`);
+      assert.equal(cd.classList.contains("check-date--unverified"), true, `${it.id} 미확인 배지 클래스`);
+      assert.ok(!/\d{1,2}\/\d{1,2}\s*확인/.test(cd.textContent), `${it.id} 낡은 날짜 노출 없음`);
+    } else {
+      assert.equal(cd.classList.contains("check-date--unverified"), false, `${it.id} 일반 확인일`);
+      const [y, m, d] = it.checkedAt.split("-").map(Number);
+      assert.equal(cd.textContent, `${m}/${d} 확인`, `${it.id} 확인일 값`);
+    }
   }
   for (const p of itemsJson.naver.picks) {
     const li = pickCardsById["item-" + p.id];
@@ -231,6 +239,83 @@ test("모든 카드가 checkedAt에서 만든 'MM/DD 확인' 날짜를 표시한
     const [y, m, d] = src.split("-").map(Number);
     assert.equal(cd.textContent, `${m}/${d} 확인`, `${p.id} 확인일 값`);
   }
+});
+
+test("오래된(12/16 이하) 가격 실측 갱신 — 낡은 날짜 카드 0장 · 미확인 2종은 '이전 참고가' + '쿠팡에서 가격 확인'", () => {
+  // 12/16 이하 확인일이 남아 있는 상품은 '가격 미확인(priceVerified:false)' 2종뿐이어야 한다
+  const old = itemsJson.items.filter((it) => it.checkedAt <= "2026-12-16");
+  assert.deepEqual(old.map((it) => it.id).sort(), ["living-battery", "yearend-calendar"]);
+  for (const it of old) {
+    assert.equal(it.priceVerified, false, `${it.id} 미확인 표시`);
+    const li = itemCards["item-" + it.id];
+    const label = flat(li).find((n) => n.classList.contains("price-label"));
+    assert.equal(label.textContent, "이전 참고가", `${it.id} 이전 참고가 라벨`);
+    const cd = flat(li).find((n) => n.classList.contains("check-date"));
+    assert.equal(cd.textContent, "쿠팡에서 가격 확인", `${it.id} 미확인 배지`);
+    assert.equal(flat(li).find((n) => n.classList.contains("signal")), undefined, `${it.id} 안내줄 없음(거짓 기록 없음)`);
+    // 참고가 금액은 유지하되 정가·할인율을 새로 주장하지 않는다
+    const meta = flat(li).find((n) => n.classList.contains("price-meta"));
+    assert.equal(meta.textContent, "변동 가능", `${it.id} 메타`);
+    // 미확인 가격으로 '쿠팡 유리' 우열 비교 바를 띄우지 않는다
+    assert.equal(flat(li).find((n) => n.classList.contains("compare")), undefined, `${it.id} 비교 바 없음`);
+  }
+
+  // 실측 갱신 10종 — 2026-12-31 확인 · 확인가 라벨 · 출처 기록
+  const refreshed = {
+    "winter-humidifier": 23690,
+    "winter-hotpack": 14630,
+    "winter-electric-blanket": 27900,
+    "living-kitchen-towel": 6990,
+    "living-tape-cleaner": 10890,
+    "appliance-kettle": 9900,
+    "appliance-lint-remover": 11900,
+    "appliance-multitap": 14200,
+    "yearend-creatine": 24900,
+    "yearend-protein": 41220
+  };
+  for (const [id, price] of Object.entries(refreshed)) {
+    const it = itemsJson.items.find((x) => x.id === id);
+    assert.equal(it.price, price, `${id} 실측가`);
+    assert.equal(it.checkedAt, "2026-12-31", `${id} 확인일`);
+    assert.notEqual(it.priceVerified, false, `${id} 확인됨`);
+    assert.ok(typeof it.priceSource === "string" && it.priceSource.length > 0, `${id} 출처 기록`);
+    const li = itemCards["item-" + id];
+    const cd = flat(li).find((n) => n.classList.contains("check-date"));
+    assert.equal(cd.textContent, "12/31 확인", `${id} 카드 확인일`);
+    const label = flat(li).find((n) => n.classList.contains("price-label"));
+    assert.equal(label.textContent, "확인가", `${id} 확인가 라벨`);
+  }
+
+  // 펩시제로 — 12/30 03:59 확인 18,300원(품절)
+  const pepsi = itemsJson.items.find((x) => x.id === "grocery-pepsi-zero");
+  assert.equal(pepsi.price, 18300);
+  assert.equal(pepsi.checkedAt, "2026-12-30");
+  const pepsiCd = flat(itemCards["item-grocery-pepsi-zero"]).find((n) => n.classList.contains("check-date"));
+  assert.equal(pepsiCd.textContent, "12/30 확인");
+
+  // 기준일 안내에는 미확인 상품의 낡은 날짜(12/16)가 끼지 않는다
+  assert.equal(skel.basisDate.textContent, "2026-12-28 · 2026-12-30 · 2026-12-31");
+});
+
+test("갱신된 카드(가습기 포함)에 12/16 기록 문구가 남지 않는다 — DESC/SIGNAL 모두 실측 기준", () => {
+  const ids = [
+    "winter-humidifier", "winter-hotpack", "winter-electric-blanket", "living-kitchen-towel",
+    "living-tape-cleaner", "appliance-kettle", "appliance-lint-remover", "appliance-multitap",
+    "yearend-creatine", "yearend-protein"
+  ];
+  const legacy = ["58일", "74%", "12/16", "12/15", "12/14", "TOP10 20일", "110일", "45일", "38일", "지금은 비쌈"];
+  for (const id of ids) {
+    const li = itemCards["item-" + id];
+    const text = flat(li).map((n) => n.textContent).join(" | ");
+    for (const bad of legacy) assert.ok(!text.includes(bad), `${id} 카드에 옛 문구 '${bad}' 없음: ${text}`);
+    const it = itemsJson.items.find((x) => x.id === id);
+    assert.ok(!String(it.priceNote).includes("12/16"), `${id} priceNote에 옛 날짜 없음`);
+    assert.ok(!String(it.point).match(/12\/1[0-6]|TOP10에|어제|지금/), `${id} point에 옛 기록 문구 없음`);
+  }
+  // 가습기: '58일 기록 중 74% 날보다 쌈' → 12/31 실측 기준으로 정돈
+  const humText = flat(itemCards["item-winter-humidifier"]).map((n) => n.textContent).join(" | ");
+  assert.ok(humText.includes("추적 최저 21,990원"), humText);
+  assert.ok(!humText.includes("58일"), humText);
 });
 
 test("네이버 꿀템 1탭 칩 — 동적 개수(8) 표시 · 누르면 네이버 섹션으로 스크롤", () => {

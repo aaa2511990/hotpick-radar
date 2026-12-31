@@ -442,8 +442,37 @@ test("items.json — 29종 · 쿠팡 링크 29/29 유일 · 2026-12-28 교정 �
   assert.equal(itemById["grocery-sweet-potato"].price, 7990);
   assert.equal(itemById["grocery-sweet-potato"].checkedAt, "2026-12-28");
   assert.equal(itemById["grocery-pepsi-zero"].name, "펩시 콜라 제로슈거 라임향 1.25L, 12개");
-  assert.equal(itemById["grocery-pepsi-zero"].price, 18680);
-  assert.equal(itemById["grocery-pepsi-zero"].checkedAt, "2026-11-03", "오래된 기록 → 참고가 표기");
+  assert.equal(itemById["grocery-pepsi-zero"].price, 18300);
+  assert.equal(itemById["grocery-pepsi-zero"].checkedAt, "2026-12-30", "12/30 03:59 확인(품절) — 더는 11/03 참고가가 아니다");
+  assert.ok(!itemById["grocery-pepsi-zero"].priceNote.includes("11/3"), "펩시 옛 11/3 문구 제거");
+
+  // 2026-12-31 실측 갱신 10종 — 공개 가격추적 사이트에서 확인한 가격·확인일·출처
+  for (const [id, price, source] of [
+    ["winter-humidifier", 23690, "thetiming.kr"],
+    ["winter-hotpack", 14630, "thetiming.kr"],
+    ["winter-electric-blanket", 27900, "thetiming.kr"],
+    ["living-kitchen-towel", 6990, "thetiming.kr"],
+    ["living-tape-cleaner", 10890, "thetiming.kr"],
+    ["appliance-kettle", 9900, "thetiming.kr"],
+    ["appliance-lint-remover", 11900, "thetiming.kr"],
+    ["appliance-multitap", 14200, "thetiming.kr"],
+    ["yearend-creatine", 24900, "thetiming.kr"],
+    ["yearend-protein", 41220, "badakga.com"]
+  ]) {
+    assert.equal(itemById[id].price, price, `${id} 실측가`);
+    assert.equal(itemById[id].checkedAt, "2026-12-31", `${id} 확인일`);
+    assert.equal(itemById[id].priceVerified, true, `${id} 확인됨`);
+    assert.ok(String(itemById[id].priceSource).includes(source), `${id} 출처`);
+  }
+
+  // 가격 미확인 2종 — 단축링크가 카드와 다른 상품으로 연결돼 이전 참고가 + '쿠팡에서 가격 확인' 배지
+  for (const id of ["living-battery", "yearend-calendar"]) {
+    assert.equal(itemById[id].priceVerified, false, `${id} 미확인 표시`);
+    assert.equal(itemById[id].checkedAt, "2026-12-16", `${id} 확인일은 억지로 바꾸지 않음`);
+    assert.equal(itemById[id].badge, "", `${id} 옛 순위 배지 제거`);
+  }
+  assert.ok(!itemsJson.items.some((it) => it.checkedAt <= "2026-12-16" && it.priceVerified !== false), "12/16 이하 확인일이 남은 가격 확인 상품 0");
+  assert.ok(itemsJson.priceBasis.includes("쿠팡에서 가격 확인") && !itemsJson.priceBasis.includes("2026-11-03"), "priceBasis 갱신");
 
   // 조합 라벨·이유도 바뀐 이름·수량과 맞췄는지
   const stock = comboById["stock-up"];

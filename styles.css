@@ -207,6 +207,8 @@ body {
   display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
   background: #F1F3F6; color: #4E5763; font-size: 10.5px; font-weight: 700; white-space: nowrap;
 }
+/* 가격 미확인 상품: 낡은 확인일 대신 '쿠팡에서 가격 확인' 배지 */
+.check-date--unverified { background: var(--warn-bg); color: var(--warn-text); }
 .signal { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 단일 상품 단위가격 — 가격 바로 아래 굵게 (모바일 2열 카드에서도 한눈에) */
 .unit-price { margin: 3px 0 0; font-size: 12px; font-weight: 800; line-height: 1.35; color: var(--brand-dark); word-break: keep-all; }

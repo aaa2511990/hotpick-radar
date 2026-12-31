@@ -19,33 +19,36 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
 
   /* 시안용 정리 문구: '지금/어제/오늘' 같은 상대 표현을 빼고 기록 시점만 남김 */
   var DESC = {
-    "winter-humidifier": "가전디지털 TOP10에 20일 머문 4L 대용량 가습기 · 로켓배송",
-    "winter-hotpack": "생활용품 12위 · 리뷰 9,999개·평점 5.0 · 100g 포켓 핫팩",
-    "winter-electric-blanket": "가전디지털 6위 · 90일 기록상 가장 싼 값 · 탄소열선 전기요",
-    "living-kitchen-towel": "주방용품 2위 · 150매 · 정가 대비 반값 기록",
-    "living-battery": "생활용품 20위 · 92일 연속 순위권 · AA 20개입",
-    "living-tape-cleaner": "생활용품 2위 · 16cm×12m 리필 · 겨울 코트 먼지용",
-    "appliance-kettle": "주방용품 11위 · 38일 기록 내내 9,900원",
-    "appliance-lint-remover": "45일 기록상 최저가 · 니트·코트 보풀 제거",
-    "appliance-multitap": "생활용품 6위 · 16A 고용량 4구 + 안전커버",
-    "yearend-creatine": "스포츠/레저 7위 · 리뷰 6,223개·평점 5.0 · 1월 운동 준비",
-    "yearend-protein": "스포츠/레저 · 리뷰 9,999개 · 12/16 기록상 최저가보다 26% 높음",
-    "yearend-calendar": "문구/오피스 4위 · 49.5×71cm 2절 · 2027년 달력"
+    "winter-humidifier": "4L 대용량 초음파 가습기 · 로켓배송",
+    "winter-hotpack": "100g 포켓용 핫팩 · 로켓배송",
+    "winter-electric-blanket": "탄소열선 고급 전기요 · 로켓배송",
+    "living-kitchen-towel": "천연펄프 2겹 키친타월 150매",
+    "living-battery": "AA 알카라인 건전지 20개입",
+    "living-tape-cleaner": "테이프 클리너 리필 16cm×12m",
+    "appliance-kettle": "키친아트 솔리드 전기주전자",
+    "appliance-lint-remover": "니트·코트 보풀 제거기 · 로켓배송",
+    "appliance-multitap": "16A 고용량 4구 + 안전커버",
+    "yearend-creatine": "저스트 크레아틴 · 1월 운동 준비",
+    "yearend-protein": "단백질 보충 · 고소한맛",
+    "yearend-calendar": "49.5×71cm 2절 2027년 달력"
   };
+  /* 카드 안내줄 — 12/31 실측(공개 가격추적 사이트) 기준. 미확인 상품(priceVerified:false)은 빈 문자열로 안내줄을 띄우지 않는다 */
   var SIGNAL = {
-    "winter-humidifier": "58일 기록 중 74% 날보다 쌈 · 최저 21,990원",
-    "winter-hotpack": "12/15 특가 11,120원 종료 · 최저 10,000원(10/23)",
-    "winter-electric-blanket": "90일 기록상 최저가 · 12/16 1,000원 인하",
-    "living-kitchen-towel": "추적 최저 6,490원과 380원 차이",
-    "living-battery": "추적 최저 6,650원보다 18% 높음",
-    "living-tape-cleaner": "추적 최저 9,990원보다 9% 높음",
-    "appliance-kettle": "38일 기록 내내 9,900원",
-    "appliance-lint-remover": "45일 기록상 최저가 · 12/14 1,000원 인하",
-    "appliance-multitap": "110일 기록상 최저가",
-    "yearend-creatine": "12/16 기록가 · 일주일 전 대비 −10%",
-    "yearend-protein": "추적 최저 32,300원보다 26% 높음",
-    "yearend-calendar": "추적 최저 5,620원과 170원 차이"
+    "winter-humidifier": "추적 최저 21,990원 · 30일 최저 23,390원",
+    "winter-hotpack": "최근 30일 최저 13,540원 · 최고 15,170원",
+    "winter-electric-blanket": "88일 관측 중 최저가 · 추적 최고 30,900원",
+    "living-kitchen-towel": "추적 최저 6,110원 · 평소 6,827원",
+    "living-battery": "",
+    "living-tape-cleaner": "88일 관측 중 최저가 · 추적 최고 10,990원",
+    "appliance-kettle": "74일 관측 중 최저가 9,900원",
+    "appliance-lint-remover": "추적 최저 9,520원 · 평소 12,511원",
+    "appliance-multitap": "90일 관측 중 최저가 · 추적 최고 15,500원",
+    "yearend-creatine": "평소보다 12% 쌈 · 추적 최저 23,900원",
+    "yearend-protein": "추적 최저 35,060원 · 최근 30일 40,770원",
+    "yearend-calendar": "",
+    "grocery-pepsi-zero": "품절 상태 · 최근 90일 최저 14,350원"
   };
+  var UNVERIFIED_LABEL = "쿠팡에서 가격 확인";
 
   var el = {
     stamp: document.getElementById("stampPill"),
@@ -252,6 +255,8 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
   function cardFor(item, wide) {
     var cat = categoryOf(item.category);
     var stale = daysSince(item.checkedAt) > STALE_DAYS; // 상품별 확인일 기준: 오래된 가격은 '참고가'
+    /* 최근 가격을 확인하지 못한 상품(단축링크가 다른 상품으로 연결 등): 낡은 확인일 대신 '쿠팡에서 가격 확인' 배지 */
+    var unverified = item.priceVerified === false;
     var li = document.createElement("li");
     li.className = "card" + (wide ? " card--wide" : "");
     li.id = targetElementId(item.id); // 딥링크(?item= / #item-) 착지점
@@ -288,12 +293,12 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
       var pmOnly = document.createElement("span"); pmOnly.className = "price-meta"; pmOnly.textContent = "실시간 가격은 쿠팡에서 확인";
       row.appendChild(pmOnly);
     } else {
-      var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = stale ? "참고가" : "확인가";
+      var plabel = document.createElement("span"); plabel.className = "price-label"; plabel.textContent = unverified ? "이전 참고가" : (stale ? "참고가" : "확인가");
       row.appendChild(plabel);
       var price = document.createElement("span"); price.className = "price";
       price.innerHTML = won(item.price) + '<span class="won">원</span>';
       row.appendChild(price);
-      if (!stale && item.listPrice && item.listPrice > item.price) {
+      if (!unverified && !stale && item.listPrice && item.listPrice > item.price) {
         var lp = document.createElement("span"); lp.className = "price-meta"; lp.textContent = "정가 " + won(item.listPrice) + "원";
         row.appendChild(lp);
       } else {
@@ -301,7 +306,8 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
         row.appendChild(pm);
       }
     }
-    appendCheckDate(row, item.checkedAt);
+    if (unverified) appendVerifyBadge(row);
+    else appendCheckDate(row, item.checkedAt);
     info.appendChild(row);
 
     /* 단일 상품 단위가격 한 줄 (모바일 2열 카드에서도 한눈에): “개당 약 280원 · 10g당 약 140원” */
@@ -320,7 +326,8 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
     main.appendChild(info);
     li.appendChild(main);
 
-    var compare = compareFor(item);
+    /* 가격 미확인 상품은 '쿠팡 유리' 같은 우열 비교를 하지 않는다(비교는 확인된 가격끼리만) */
+    var compare = unverified ? null : compareFor(item);
     if (compare) li.appendChild(compare);
     li.appendChild(ctaFor(item));
     return li;
@@ -395,6 +402,13 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
     if (!label) return;
     var cd = document.createElement("span"); cd.className = "check-date"; cd.textContent = label;
     row.appendChild(cd);
+  }
+  /* 가격 미확인 상품: 낡은 확인일(예: 12/16 확인) 대신 '쿠팡에서 가격 확인' 배지를 보여 준다 */
+  function appendVerifyBadge(row) {
+    var b = document.createElement("span");
+    b.className = "check-date check-date--unverified";
+    b.textContent = UNVERIFIED_LABEL;
+    row.appendChild(b);
   }
 
   function disclosureNote(text, naver) {
@@ -540,11 +554,12 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
   }
 
   function comboTotal(entries, optionEntry) {
-    var sum = 0, missing = false, stale = [], fresh = [];
+    var sum = 0, missing = false, stale = [], fresh = [], unverified = false;
     entries.forEach(function (e) {
       var it = itemById(e.id);
       if (!it) return;
       if (it.price == null) missing = true; else sum += Number(it.price);
+      if (it.priceVerified === false) unverified = true;
       (daysSince(it.checkedAt) > STALE_DAYS ? stale : fresh).push(it.checkedAt);
     });
     if (optionEntry) {
@@ -568,7 +583,9 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
     stale.forEach(function (d) { if (staleDates.indexOf(d) === -1) staleDates.push(d); });
     fresh.forEach(function (d) { if (freshDates.indexOf(d) === -1) freshDates.push(d); });
     var note = document.createElement("span"); note.className = "combo-total-note";
-    if (staleDates.length) {
+    if (unverified) {
+      note.textContent = "일부 이전 참고가 · 쿠팡에서 가격 확인";
+    } else if (staleDates.length) {
       note.textContent = (freshDates.length ? "일부 " : "") + staleDates.map(shortDate).join("·") + " 기록 참고가 · 변동 가능";
     } else if (freshDates.length) {
       note.textContent = freshDates.map(shortDate).join("·") + " 확인가 · 변동 가능";
@@ -751,7 +768,8 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
   function start(d) {
     data = d;
     var dates = [];
-    data.items.forEach(function (it) { if (dates.indexOf(it.checkedAt) === -1) dates.push(it.checkedAt); });
+    /* 가격 미확인 상품(priceVerified:false)의 낡은 확인일은 기준일 안내에 넣지 않는다 */
+    data.items.forEach(function (it) { if (it.priceVerified === false) return; if (dates.indexOf(it.checkedAt) === -1) dates.push(it.checkedAt); });
     dates.sort();
     el.basisDate.textContent = dates.join(" · ");
     /* 헤더 배지: data.updatedAt·data.naver.updatedAt에서만 만든다 (하드코딩 날짜 없음) */
