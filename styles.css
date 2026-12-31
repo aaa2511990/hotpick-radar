@@ -179,6 +179,9 @@ body {
   display: grid; place-items: center; font-size: 32px; line-height: 1;
 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
+/* 실물 사진 썸네일 (대표 촬영 · assets/thumbs/*.webp 320px) */
+.thumb--photo { overflow: hidden; background: #EEF1F4; }
+.thumb--photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .info { min-width: 0; flex: 1; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-bottom: 2px; min-width: 0; }
 .rank { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: var(--text); color: #fff; font-size: 11.5px; font-weight: 800; }
@@ -205,6 +208,8 @@ body {
   background: #F1F3F6; color: #4E5763; font-size: 10.5px; font-weight: 700; white-space: nowrap;
 }
 .signal { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 단일 상품 단위가격 — 가격 바로 아래 굵게 (모바일 2열 카드에서도 한눈에) */
+.unit-price { margin: 3px 0 0; font-size: 12px; font-weight: 800; line-height: 1.35; color: var(--brand-dark); word-break: keep-all; }
 
 .cta {
   display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -317,7 +322,7 @@ body {
 @media (min-width: 860px) {
   .bar-in { height: 56px; }
   .search-row { max-width: 560px; }
-  .tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 660px; border-radius: 999px; padding: 4px; }
+  .tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 752px; border-radius: 999px; padding: 4px; }
   .tab { min-height: 40px; font-size: 13.5px; }
   .combos-title { font-size: 19px; }
   .sub-desktop { display: inline; }
@@ -352,6 +357,7 @@ body {
     font-size: 24px; border-radius: 12px;
   }
   .thumb img { border-radius: 12px; }
+  .card .thumb--photo { width: 64px; height: 64px; border-radius: 12px; }
   .info { width: 100%; }
   .meta { flex-wrap: wrap; gap: 3px 5px; margin-bottom: 2px; }
   .rank { min-width: 18px; height: 18px; padding: 0 4px; font-size: 10.5px; border-radius: 5px; }
@@ -366,6 +372,7 @@ body {
   .price-meta { font-size: 10.5px; }
   .check-date { font-size: 10px; padding: 1px 5px; }
   .signal { font-size: 10px; margin-top: 2px; }
+  .unit-price { font-size: 11px; margin-top: 2px; line-height: 1.3; }
 
   /* CTA: 2열 카드는 짧은 문구 · 큰 터치 영역·고대비 유지 */
   .cta-long { display: none; }

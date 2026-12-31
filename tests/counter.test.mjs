@@ -377,11 +377,11 @@ test("KST 날짜 경계와 입력 정규화 함수", () => {
 });
 
 /* ────────────────────────────── 8. items.json 교정 검증 ────────────────────────────── */
-test("items.json — 25종 · 쿠팡 링크 25/25 유일 · 2026-12-28 교정 매핑", () => {
-  assert.equal(itemsJson.items.length, 25);
+test("items.json — 26종 · 쿠팡 링크 26/26 유일 · 2026-12-28 교정 매핑 + 12-31 반려동물 1종", () => {
+  assert.equal(itemsJson.items.length, 26);
   const urls = itemsJson.items.map((it) => it.affiliateUrl);
   assert.ok(urls.every((u) => typeof u === "string" && u.startsWith("https://link.coupang.com/a/")));
-  assert.equal(new Set(urls).size, 25, "중복 링크 0");
+  assert.equal(new Set(urls).size, 26, "중복 링크 0");
 
   const short = (id) => itemById[id].affiliateUrl.split("/").pop();
   // newyear 5종 역순 교정
@@ -400,6 +400,8 @@ test("items.json — 25종 · 쿠팡 링크 25/25 유일 · 2026-12-28 교정 �
   assert.equal(short("grocery-samho-eomuk"), "jQK8cKNhq8");
   assert.equal(short("grocery-sweet-potato"), "jQLlB3skHA");
   assert.equal(short("grocery-pepsi-zero"), "jQLGJWNIw8");
+  // 2026-12-31 신규 반려동물 1종 (대표 제공 단축링크 그대로)
+  assert.equal(short("pet-cat-treat"), "jVT6SWcILs");
 
   assert.equal(itemById["grocery-coffee-mix"].name, "모카씨엔티 골드 마일드 커피믹스 12g 330개입");
   assert.equal(itemById["grocery-coffee-mix"].price, 36240);

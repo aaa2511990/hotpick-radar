@@ -1,5 +1,5 @@
 /* HotPick Radar — 리뉴얼 운영 코드 (2026-12-28) */
-import { buildComparison } from "./lib/compare.js";
+import { buildComparison, buildUnitLabels } from "./lib/compare.js";
 import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd } from "./lib/ux.js";
 
 (function () {
@@ -14,8 +14,8 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
   var COUPANG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
   var NAVER_DISCLOSURE = "이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.";
 
-  var SHORT = { all: "전체", newyear: "새해", grocery: "장보기", winter: "한파", living: "주방", appliance: "가전", yearend: "홈트" };
-  var EMOJI = { newyear: "🍲", grocery: "🛒", winter: "❄️", living: "🏠", appliance: "⚡", yearend: "💪" };
+  var SHORT = { all: "전체", newyear: "새해", grocery: "장보기", winter: "한파", living: "주방", appliance: "가전", yearend: "홈트", pet: "반려동물" };
+  var EMOJI = { newyear: "🍲", grocery: "🛒", winter: "❄️", living: "🏠", appliance: "⚡", yearend: "💪", pet: "🐱" };
 
   /* 시안용 정리 문구: '지금/어제/오늘' 같은 상대 표현을 빼고 기록 시점만 남김 */
   var DESC = {
@@ -258,8 +258,16 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
 
     var main = document.createElement("div"); main.className = "card-main";
     var thumb = document.createElement("div"); thumb.className = "thumb"; thumb.setAttribute("aria-hidden", "true");
-    thumb.textContent = item.emoji || EMOJI[item.category] || "🛍️";
-    // 쿠팡 파트너스 API 승인 후: thumb.innerHTML = '<img src="' + item.imageUrl + '" alt="" loading="lazy">'
+    if (typeof item.thumb === "string" && item.thumb.trim() !== "") {
+      /* 대표가 직접 찍은 실물 사진 썸네일 (320px WebP · assets/thumbs/) */
+      thumb.className = "thumb thumb--photo";
+      var timg = document.createElement("img");
+      timg.src = item.thumb; timg.alt = ""; timg.loading = "lazy"; timg.decoding = "async";
+      timg.width = 320; timg.height = 320;
+      thumb.appendChild(timg);
+    } else {
+      thumb.textContent = item.emoji || EMOJI[item.category] || "🛍️";
+    }
     main.appendChild(thumb);
 
     var info = document.createElement("div"); info.className = "info";
@@ -295,6 +303,14 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
     }
     appendCheckDate(row, item.checkedAt);
     info.appendChild(row);
+
+    /* 단일 상품 단위가격 한 줄 (모바일 2열 카드에서도 한눈에): “개당 약 280원 · 10g당 약 140원” */
+    var unitLabels = buildUnitLabels(item);
+    if (unitLabels.length) {
+      var unit = document.createElement("p"); unit.className = "unit-price";
+      unit.textContent = unitLabels.join(" · ");
+      info.appendChild(unit);
+    }
 
     var sigText = cleanSignal(SIGNAL[item.id] || item.priceNote || "", item.checkedAt);
     if (sigText) {

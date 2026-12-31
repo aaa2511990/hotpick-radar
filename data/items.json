@@ -1,8 +1,8 @@
 {
   "siteName": "HotPick Radar",
   "tagline": "오늘의 인기템",
-  "updatedAt": "2026-12-28",
-  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 13종 · 기존 12종: 2026-12-16 rankingbox.kr(쿠팡 파트너스 API) 기록값 · 펩시제로: 2026-11-03 기록 참고가",
+  "updatedAt": "2026-12-31",
+  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 13종 · 2026-12-31 추가 1종(탐사 고양이 간식, 로켓배송 웹 확인가) · 기존 12종: 2026-12-16 rankingbox.kr(쿠팡 파트너스 API) 기록값 · 펩시제로: 2026-11-03 기록 참고가",
   "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
   "naver": {
     "updatedAt": "2026-12-30",
@@ -322,6 +322,12 @@
       "label": "연말·홈트",
       "emoji": "💪",
       "note": "연말 준비와 1월 운동"
+    },
+    {
+      "id": "pet",
+      "label": "반려동물",
+      "emoji": "🐱",
+      "note": "우리 집 냥이 간식·용품"
     }
   ],
   "items": [
@@ -641,6 +647,27 @@
       "searchKeyword": "한일의료기 탄소열선 전기요 HL-D205",
       "affiliateUrl": "https://link.coupang.com/a/jwdQQ5I0mi",
       "checkedAt": "2026-12-16"
+    },
+    {
+      "id": "pet-cat-treat",
+      "category": "pet",
+      "order": 1,
+      "name": "탐사 고양이 간식 순살 닭가슴살 20g, 50개",
+      "point": "순살 닭가슴살 20g×50개 · ★4.7 리뷰 4,064 · 로켓배송",
+      "badge": "리뷰 4,064",
+      "emoji": "🐱",
+      "thumb": "assets/thumbs/pet-cat-treat.webp",
+      "price": 13990,
+      "priceNote": "직전 최저 11,990원보다 17% 높음 · 로켓배송",
+      "sourceRank": "대표 직접 선정 (2026-12-31) · 쿠팡 로켓배송",
+      "searchKeyword": "탐사 고양이 간식 순살 닭가슴살 20g 50개",
+      "affiliateUrl": "https://link.coupang.com/a/jVT6SWcILs",
+      "unitPrice": {
+        "count": 50,
+        "gramsEach": 20,
+        "perGrams": 10
+      },
+      "checkedAt": "2026-12-31"
     },
     {
       "id": "living-kitchen-towel",

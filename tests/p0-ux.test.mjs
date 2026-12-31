@@ -154,8 +154,8 @@ const itemCards = Object.fromEntries(cards.map((li) => [li.id, li]));
 const pickCardsById = Object.fromEntries(pickCards.map((li) => [li.id, li]));
 const flat = (n) => n.descendants();
 
-test("렌더 결과 — 쿠팡 25장·네이버 픽 8장 모두 item-<id> 착지 id를 가진다", () => {
-  assert.equal(cards.length, 25);
+test("렌더 결과 — 쿠팡 26장·네이버 픽 8장 모두 item-<id> 착지 id를 가진다", () => {
+  assert.equal(cards.length, 26);
   assert.equal(pickCards.length, 8);
   for (const it of itemsJson.items) assert.ok(itemCards["item-" + it.id], `쿠팡 카드 id ${it.id}`);
   for (const p of itemsJson.naver.picks) assert.ok(pickCardsById["item-" + p.id], `네이버 픽 카드 id ${p.id}`);
@@ -202,7 +202,7 @@ test("고지문 원문이 각 구매 버튼 '바로 위'에 붙는다 (쿠팡·�
       assert.equal(box.children[j].href.startsWith("https://naver.me/"), true);
     }
   }
-  assert.equal(coupangChecked, 25);
+  assert.equal(coupangChecked, 26);
   assert.equal(naverChecked, 6, "듀얼 링크 6종 네이버 버튼 위 고지문");
 
   for (const li of pickCards) {
@@ -253,9 +253,39 @@ test("딥링크 착지 — ?item=np-hair-tint 로 들어오면 해당 카드가 
   assert.equal(target.lastScroll.behavior, "instant");
 });
 
-test("헤더 배지 — 렌더 후 data.updatedAt·data.naver.updatedAt 기준 '쿠팡 12/28 · 네이버 12/30'", () => {
+test("헤더 배지 — 렌더 후 data.updatedAt·data.naver.updatedAt 기준 '쿠팡 12/31 · 네이버 12/30'", () => {
   assert.equal(skel.stampPill.textContent, headerDateBadge(itemsJson.updatedAt, itemsJson.naver.updatedAt));
-  assert.equal(skel.stampPill.textContent, "쿠팡 12/28 · 네이버 12/30");
+  assert.equal(skel.stampPill.textContent, "쿠팡 12/31 · 네이버 12/30");
+});
+
+test("신규 반려동물 상품 카드 — 실물 사진 썸네일 · 단위가격 한 줄 · 대표 제공 단축링크", () => {
+  const it = itemsJson.items.find((x) => x.id === "pet-cat-treat");
+  assert.ok(it, "pet-cat-treat 항목 있음");
+  assert.equal(it.category, "pet");
+  assert.ok(itemsJson.categories.some((c) => c.id === "pet" && c.label === "반려동물"));
+
+  const li = itemCards["item-pet-cat-treat"];
+  assert.ok(li, "pet-cat-treat 카드 렌더");
+
+  // 실물 사진 썸네일 <img> (320px WebP · loading=lazy · alt="")
+  const thumb = flat(li).find((n) => n.classList.contains("thumb"));
+  assert.equal(thumb.classList.contains("thumb--photo"), true, "사진 썸네일 클래스");
+  const img = thumb.children.find((c) => c.tagName === "IMG");
+  assert.ok(img, "<img> 렌더");
+  assert.equal(img.src, "assets/thumbs/pet-cat-treat.webp");
+  assert.equal(img.loading, "lazy");
+  assert.equal(img.alt, "");
+  assert.equal(thumb.textContent, "", "이모지 텍스트 없음");
+
+  // 단위가격 한 줄 — 모바일 2열 카드에서도 보이게 카드 안에 렌더
+  const unit = flat(li).find((n) => n.classList.contains("unit-price"));
+  assert.ok(unit, ".unit-price 렌더");
+  assert.equal(unit.textContent, "개당 약 280원 · 10g당 약 140원");
+
+  // 제휴 링크는 대표 제공 단축링크 그대로
+  const cta = flat(li).find((n) => n.classList.contains("cta"));
+  assert.equal(cta.href, "https://link.coupang.com/a/jVT6SWcILs");
+  assert.ok(cta.rel.includes("sponsored"));
 });
 
 test("딥링크 착지 — ?item=<쿠팡 id> + ?ref= · 해시 변경 · 없는 id 처리", () => {

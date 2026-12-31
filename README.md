@@ -12,9 +12,9 @@
 | 항목 | 상태 |
 | --- | --- |
 | 배포 | **Cloudflare Pages (무료)** — https://hotpick-radar.pages.dev/ |
-| 상품 데이터 | **25종** (6개 카테고리: 새해·떡국 5 · 장보기·생필품 8 · 겨울·한파 3 · 생활·주방 3 · 소형가전 3 · 연말·홈트 3) — 2026-12-28 교정·확인가, 기존 12종 2026-12-16 기록가 |
+| 상품 데이터 | **26종** (7개 카테고리: 새해·떡국 5 · 장보기·생필품 8 · 겨울·한파 3 · 생활·주방 3 · 소형가전 3 · 연말·홈트 3 · 반려동물 1) — 2026-12-31 탐사 고양이 간식 추가(대표 실물 사진 `assets/thumbs/pet-cat-treat.webp`·단위가격 `개당 약 280원 · 10g당 약 140원`), 12-28 교정·확인가, 기존 12종 2026-12-16 기록가 |
 | 화면 | 모바일 390×844·데스크톱 1280×800 검증 (7개 탭·검색·링크 정상, 콘솔 에러 0) |
-| 제휴 링크 | **25/25 연결됨(중복 0)** — 모두 `link.coupang.com/a/...` 단축 링크, 2026-12-28 `trac_ctag` 상품 ID 전수 대조 완료 |
+| 제휴 링크 | **26/26 연결됨(중복 0)** — 모두 `link.coupang.com/a/...` 단축 링크, 2026-12-28 `trac_ctag` 상품 ID 전수 대조 완료(12-31 추가 1종은 대표 제공 단축링크 그대로) |
 | 자체 카운터 | Cloudflare Pages Functions(`/api/event`, `/api/stats`) + KV `HOTPICK_EVENTS` — 방문·`?ref=`·상품/꿀조합 클릭 집계 |
 | 애드센스 | 미연동 (승인 후 `index.html` 주석 슬롯 사용) |
 | Analytics | 미연동 (자체 카운터로 대체) |
@@ -26,7 +26,8 @@ hotpick-radar/
 ├── index.html               화면 골격 + 애드센스·Analytics 주석 슬롯
 ├── styles.css               모바일 우선, 고대비, 심플 (390px 기준)
 ├── app.js                   탭·검색·카드 렌더 + 카운터 전송(의존성 없음)
-├── data/items.json          ★ 상품 25종 데이터 (여기만 고치면 사이트가 바뀝니다)
+├── data/items.json          ★ 상품 26종 데이터 (여기만 고치면 사이트가 바뀝니다)
+├── assets/thumbs/           320px WebP 썸네일 (네이버 픽 8종 연출 이미지 + 반려동물 실물 사진 1종)
 ├── functions/
 │   ├── _lib/counter.js      카운터 공용 유틸 (라우팅 안 됨)
 │   └── api/
@@ -81,7 +82,9 @@ python3 -m http.server 8080
 }
 ```
 
-- `category`는 `newyear` · `grocery` · `winter` · `living` · `appliance` · `yearend` 중 하나
+- `category`는 `newyear` · `grocery` · `winter` · `living` · `appliance` · `yearend` · `pet` 중 하나
+- `thumb`(선택): `assets/thumbs/<id>.webp` (320×320 WebP · 60KB 미만) 가 있으면 이모지 대신 실물 사진으로 보여 줍니다
+- `unitPrice`(선택): `{ "count": 50, "gramsEach": 20, "perGrams": 10 }` — 확인가와 확인된 규격으로 `개당 약 280원 · 10g당 약 140원` 단위가격을 계산해 카드에 굵게 표시합니다
 - `dealPrice`는 오늘 하루 특가가 있을 때만 숫자로, 없으면 `null`
 - `affiliateUrl`이 비어 있으면 버튼이 **"쿠팡 링크 준비 중"**(누를 수 없음)으로 안전하게 뜹니다
 
