@@ -36,15 +36,15 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
   var SIGNAL = {
     "winter-humidifier": "추적 최저 21,990원 · 30일 최저 23,390원",
     "winter-hotpack": "최근 30일 최저 13,540원 · 최고 15,170원",
-    "winter-electric-blanket": "88일 관측 중 최저가 · 추적 최고 30,900원",
+    "winter-electric-blanket": "88일 관측 중 최저가",
     "living-kitchen-towel": "추적 최저 6,110원 · 평소 6,827원",
     "living-battery": "",
-    "living-tape-cleaner": "88일 관측 중 최저가 · 추적 최고 10,990원",
+    "living-tape-cleaner": "88일 관측 중 최저가",
     "appliance-kettle": "74일 관측 중 최저가 9,900원",
     "appliance-lint-remover": "추적 최저 9,520원 · 평소 12,511원",
-    "appliance-multitap": "90일 관측 중 최저가 · 추적 최고 15,500원",
+    "appliance-multitap": "90일 관측 중 최저가",
     "yearend-creatine": "평소보다 12% 쌈 · 추적 최저 23,900원",
-    "yearend-protein": "추적 최저 35,060원 · 최근 30일 40,770원",
+    "yearend-protein": "추적 최저 35,060원 · 30일 40,770원",
     "yearend-calendar": "",
     "grocery-pepsi-zero": "품절 상태 · 최근 90일 최저 14,350원"
   };
