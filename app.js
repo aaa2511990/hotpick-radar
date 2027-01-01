@@ -146,6 +146,23 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
   }
   trackVisit();
 
+  const widgetTemplate = document.getElementById("coupang-search-widget");
+  const widgetObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < 0.5) continue;
+        sendCounterEvent({ event: "widget_impression", placement: entry.target.parentElement.dataset.coupangSearch });
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.5 })
+    : null;
+
+  for (const slot of document.querySelectorAll("[data-coupang-search]")) {
+    if (!widgetTemplate) break;
+    slot.prepend(widgetTemplate.content.cloneNode(true));
+    widgetObserver?.observe(slot.querySelector("iframe"));
+  }
+
   function won(n) { return Number(n).toLocaleString("ko-KR"); }
   function daysSince(iso) {
     var p = String(iso).split("-");

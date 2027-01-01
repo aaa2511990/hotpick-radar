@@ -450,3 +450,19 @@ body {
   .brand h1 { font-size: 14.5px; }
   .stamp { font-size: 10px; padding: 3px 6px; }
 }
+
+.coupang-search {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1rem 0;
+}
+
+.coupang-search iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.coupang-search a {
+  justify-self: start;
+}

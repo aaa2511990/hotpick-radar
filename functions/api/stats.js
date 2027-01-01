@@ -3,7 +3,7 @@
 // 반환: 개인정보 없는 집계 숫자만. IP·UA·쿠키·개별 세션 정보는 저장·반환하지 않는다.
 //   {
 //     ok, kvBound, days, from, to, generatedAt,
-//     totalVisits, totalClicks, productClicks, comboClicks,
+//     widgetImpressions, totalVisits, totalClicks, productClicks, comboClicks,
 //     byRef: { threads: 12, direct: 30 }, clicksByRef: { ... }, byCategory: { ... },
 //     topProducts: [ { id, name, category, clicks } ], topCombos: [ { id, title, clicks } ],
 //     daily: [ { date, visits, clicks, productClicks, comboClicks } ]  // 오름차순, 마지막이 오늘(KST)
@@ -21,7 +21,8 @@ import {
   jsonResponse,
   originAllowed,
   readDay,
-  sumValues
+  sumValues,
+  widgetDayKey
 } from "../_lib/counter.js";
 
 const TOP_PRODUCTS_LIMIT = 10;
@@ -121,6 +122,7 @@ export async function onRequest(context) {
       from: dates[0],
       to: dates[dates.length - 1],
       generatedAt,
+      widgetImpressions: { top: 0, bottom: 0 },
       totalVisits: 0,
       totalClicks: 0,
       productClicks: 0,
@@ -136,6 +138,7 @@ export async function onRequest(context) {
 
   let readFailed = false;
   const dayList = [];
+  const widgetImpressions = { top: 0, bottom: 0 };
   for (const date of dates) {
     let d;
     try {
@@ -145,6 +148,13 @@ export async function onRequest(context) {
       d = emptyDay();
     }
     dayList.push({ date, d });
+    for (const placement of Object.keys(widgetImpressions)) {
+      try {
+        widgetImpressions[placement] += Number(await kv.get(widgetDayKey(date, placement))) || 0;
+      } catch (_) {
+        readFailed = true;
+      }
+    }
   }
 
   let totalVisits = 0;
@@ -209,6 +219,7 @@ export async function onRequest(context) {
     from: dates[0],
     to: dates[dates.length - 1],
     generatedAt,
+    widgetImpressions,
     totalVisits,
     totalClicks: productClicks + comboClicks,
     productClicks,

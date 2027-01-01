@@ -11,7 +11,8 @@ export const SESSION_TTL_SECONDS = 60 * 60 * 24;        // 세션 표시 24시�
 export const MAX_BODY_CHARS = 2048;
 export const MAX_DISTINCT_KEYS = 200;                    // 날짜별 products/combos 등 map 키 상한(비정상 폭주 방지)
 
-export const EVENTS = new Set(["visit", "product_click", "combo_click"]);
+export const EVENTS = new Set(["visit", "product_click", "combo_click", "widget_impression"]);
+export const WIDGET_PLACEMENTS = ["top", "bottom"];
 
 export const DEFAULT_ALLOWED_ORIGINS = ["https://hotpick-radar.pages.dev"];
 // 같은 Pages 프로젝트의 미리보기 배포(<hash>.hotpick-radar.pages.dev)도 같은 사이트로 본다.
@@ -95,6 +96,11 @@ export function validateEvent(body) {
     out.comboId = comboId;
     const itemId = typeof body.itemId === "string" ? body.itemId : "";
     out.itemId = ID_RE.test(itemId) ? itemId : "";
+  }
+
+  if (event === "widget_impression") {
+    if (!WIDGET_PLACEMENTS.includes(body.placement)) return { ok: false, reason: "bad_placement" };
+    out.placement = body.placement;
   }
 
   return { ok: true, value: out };
@@ -217,6 +223,10 @@ export async function kvGetJson(kv, key) {
   }
 }
 
+export function widgetDayKey(date, placement) {
+  return "widget:" + date + ":" + placement;
+}
+
 export async function readDay(kv, date) {
   const raw = await kvGetJson(kv, DAY_KEY_PREFIX + date);
   return raw ? normalizeDay(raw) : emptyDay();
@@ -242,6 +252,15 @@ export async function recordEvent(env, ev, nowMs = Date.now()) {
   if (!kv) return { ok: false, reason: "kv_not_bound" };
 
   const date = kstDateString(nowMs);
+  if (ev.event === "widget_impression") {
+    const key = widgetDayKey(date, ev.placement);
+    return withKeyLock(key, async () => {
+      const count = Number(await kv.get(key)) || 0;
+      await kv.put(key, String(count + 1), { expirationTtl: DAY_TTL_SECONDS });
+      return { ok: true, date };
+    });
+  }
+
   const key = DAY_KEY_PREFIX + date;
 
   // 같은 브라우저 세션(sid)의 방문은 KV에 1일 표시를 남겨 한 번만 센다.
