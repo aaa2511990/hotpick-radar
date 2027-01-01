@@ -241,24 +241,45 @@ test("카드는 가격 확인된 상품은 checkedAt에서 만든 'MM/DD 확인'
   }
 });
 
-test("오래된(12/16 이하) 가격 실측 갱신 — 낡은 날짜 카드 0장 · 미확인 2종은 '이전 참고가' + '쿠팡에서 가격 확인'", () => {
-  // 12/16 이하 확인일이 남아 있는 상품은 '가격 미확인(priceVerified:false)' 2종뿐이어야 한다
+test("12/16 이하 낡은 확인일 카드 0장 · 링크-상품 불일치 2종은 1/1 링크 상품 기준으로 동기화", () => {
+  // 12/16 이하 확인일이 남은 상품 없음(가격 미확인 상품 0)
   const old = itemsJson.items.filter((it) => it.checkedAt <= "2026-12-16");
-  assert.deepEqual(old.map((it) => it.id).sort(), ["living-battery", "yearend-calendar"]);
-  for (const it of old) {
-    assert.equal(it.priceVerified, false, `${it.id} 미확인 표시`);
-    const li = itemCards["item-" + it.id];
+  assert.equal(old.length, 0);
+  assert.ok(itemsJson.items.every((it) => it.priceVerified !== false), "미확인 상품 0");
+
+  // 2027-01-01 동기화 2종 — 단축링크가 실제로 여는 상품명·가격·단위가격·확인일
+  for (const [id, name, price] of [
+    ["living-battery", "벡셀 알카라인 AA 건전지 50개입", 15970],
+    ["yearend-calendar", "2027년 벽걸이 음력 윤전 큰글씨 달력, 1개", 8900]
+  ]) {
+    const it = itemsJson.items.find((x) => x.id === id);
+    assert.equal(it.name, name, `${id} 링크 상품명`);
+    assert.equal(it.price, price, `${id} 링크 상품가`);
+    assert.equal(it.checkedAt, "2027-01-01", `${id} 확인일`);
+    assert.notEqual(it.priceVerified, false, `${id} 확인됨`);
+    assert.ok(typeof it.priceSource === "string" && it.priceSource.length > 0, `${id} 출처 기록`);
+    const li = itemCards["item-" + id];
     const label = flat(li).find((n) => n.classList.contains("price-label"));
-    assert.equal(label.textContent, "이전 참고가", `${it.id} 이전 참고가 라벨`);
+    assert.equal(label.textContent, "확인가", `${id} 확인가 라벨`);
     const cd = flat(li).find((n) => n.classList.contains("check-date"));
-    assert.equal(cd.textContent, "쿠팡에서 가격 확인", `${it.id} 미확인 배지`);
-    assert.equal(flat(li).find((n) => n.classList.contains("signal")), undefined, `${it.id} 안내줄 없음(거짓 기록 없음)`);
-    // 참고가 금액은 유지하되 정가·할인율을 새로 주장하지 않는다
-    const meta = flat(li).find((n) => n.classList.contains("price-meta"));
-    assert.equal(meta.textContent, "변동 가능", `${it.id} 메타`);
-    // 미확인 가격으로 '쿠팡 유리' 우열 비교 바를 띄우지 않는다
-    assert.equal(flat(li).find((n) => n.classList.contains("compare")), undefined, `${it.id} 비교 바 없음`);
+    assert.equal(cd.textContent, "1/1 확인", `${id} 카드 확인일`);
+    assert.equal(cd.classList.contains("check-date--unverified"), false, `${id} 미확인 배지 없음`);
+    assert.ok(flat(li).find((n) => n.classList.contains("signal")), `${id} 안내줄 있음`);
   }
+  // 듀얼 링크인 벡셀 AA만 비교 바(50알 15,970원 vs 네이버 40입 20,900원 → 쿠팡 유리) — 달력은 단일 쿠팡 링크
+  const battCompare = flat(itemCards["item-living-battery"]).find((n) => n.classList.contains("compare"));
+  assert.ok(battCompare, "벡셀 AA 비교 바 있음");
+  const battBadge = battCompare.descendants().find((n) => n.classList.contains("compare-badge"));
+  assert.equal(battBadge.textContent, "쿠팡 유리 · 39% 저렴");
+  assert.equal(flat(itemCards["item-yearend-calendar"]).find((n) => n.classList.contains("compare")), undefined, "달력 비교 바 없음");
+  // 벡셀 AA 50알 15,970원 → 개당 약 319원
+  const battUnit = flat(itemCards["item-living-battery"]).find((n) => n.classList.contains("unit-price"));
+  assert.ok(battUnit, "벡셀 AA 단위가격");
+  assert.equal(battUnit.textContent, "개당 약 319원");
+  // 달력 카드에 옛 상품명('숫자 카렌다')이 남지 않는다
+  const calText = flat(itemCards["item-yearend-calendar"]).map((n) => n.textContent || n.innerHTML).join(" | ");
+  assert.ok(calText.includes("2027년 벽걸이 음력 윤전 큰글씨 달력"), calText);
+  assert.ok(!calText.includes("숫자 카렌다"), calText);
 
   // 실측 갱신 10종 — 2026-12-31 확인 · 확인가 라벨 · 출처 기록
   const refreshed = {
@@ -293,8 +314,8 @@ test("오래된(12/16 이하) 가격 실측 갱신 — 낡은 날짜 카드 0장
   const pepsiCd = flat(itemCards["item-grocery-pepsi-zero"]).find((n) => n.classList.contains("check-date"));
   assert.equal(pepsiCd.textContent, "12/30 확인");
 
-  // 기준일 안내에는 미확인 상품의 낡은 날짜(12/16)가 끼지 않는다
-  assert.equal(skel.basisDate.textContent, "2026-12-28 · 2026-12-30 · 2026-12-31");
+  // 기준일 안내 — 확인된 날짜만(12/16 없음 · 1/1 포함)
+  assert.equal(skel.basisDate.textContent, "2026-12-28 · 2026-12-30 · 2026-12-31 · 2027-01-01");
 });
 
 test("갱신된 카드(가습기 포함)에 12/16 기록 문구가 남지 않는다 — DESC/SIGNAL 모두 실측 기준", () => {
@@ -338,9 +359,9 @@ test("딥링크 착지 — ?item=np-hair-tint 로 들어오면 해당 카드가 
   assert.equal(target.lastScroll.behavior, "instant");
 });
 
-test("헤더 배지 — 렌더 후 data.updatedAt·data.naver.updatedAt 기준 '쿠팡 12/31 · 네이버 12/30'", () => {
+test("헤더 배지 — 렌더 후 data.updatedAt·data.naver.updatedAt 기준 '쿠팡 01/01 · 네이버 12/30'", () => {
   assert.equal(skel.stampPill.textContent, headerDateBadge(itemsJson.updatedAt, itemsJson.naver.updatedAt));
-  assert.equal(skel.stampPill.textContent, "쿠팡 12/31 · 네이버 12/30");
+  assert.equal(skel.stampPill.textContent, "쿠팡 01/01 · 네이버 12/30");
 });
 
 test("신규 반려동물 상품 카드 — 실물 사진 썸네일 · 단위가격 한 줄 · 대표 제공 단축링크", () => {

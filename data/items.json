@@ -1,8 +1,8 @@
 {
   "siteName": "HotPick Radar",
   "tagline": "오늘의 인기템",
-  "updatedAt": "2026-12-31",
-  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 12종 · 2026-12-31 추가 4종(탐사 고양이 간식, 로켓배송 웹 확인가 · 차량·한파 3종, 대표 제공 링크 확인가) · 2026-12-31 실측 갱신 10종(공개 가격추적 사이트 thetiming.kr·dealpan.kr·바닥가·salttae.kr, 단축링크→쿠팡 상품번호 대조) · 펩시제로: 2026-12-30 03:59 확인 18,300원(품절) · 가격 미확인 2종(벡셀 AA·2027년 달력: 단축링크가 카드와 다른 상품으로 연결돼 '쿠팡에서 가격 확인' 배지·2026-12-16 이전 참고가)",
+  "updatedAt": "2027-01-01",
+  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 12종 · 2026-12-31 추가 4종(탐사 고양이 간식, 로켓배송 웹 확인가 · 차량·한파 3종, 대표 제공 링크 확인가) · 2026-12-31 실측 갱신 10종(공개 가격추적 사이트 thetiming.kr·dealpan.kr·바닥가·salttae.kr, 단축링크→쿠팡 상품번호 대조) · 펩시제로: 2026-12-30 03:59 확인 18,300원(품절) · 2027-01-01 링크 상품 기준 동기화 2종(벡셀 AA → 쿠팡 4737370566 1개입×50개 15,970원 · 2027년 달력 → 쿠팡 8551691135 2027년 벽걸이 음력 윤전 큰글씨 달력 8,900원, 1,000원 할인 시 7,900원)",
   "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
   "naver": {
     "updatedAt": "2026-12-30",
@@ -746,14 +746,14 @@
       "id": "living-battery",
       "category": "living",
       "order": 2,
-      "name": "벡셀 알카라인 AA 건전지 20개입",
-      "point": "AA 알카라인 건전지 20개입",
-      "badge": "",
+      "name": "벡셀 알카라인 AA 건전지 50개입",
+      "point": "AA 알카라인 건전지 50알 · ★4.5 리뷰 3,291 · 판매자 배송",
+      "badge": "리뷰 3,291",
       "emoji": "🔋",
-      "price": 7850,
-      "priceNote": "",
+      "price": 15970,
+      "priceNote": "1/1 실측 15,970원 · 12/20부터 변동 없음 · 개당 약 319원",
       "sourceRank": "쿠팡 생활용품 20위 (최고 1위)",
-      "searchKeyword": "벡셀 알카라인 AA 건전지",
+      "searchKeyword": "벡셀 알카라인 AA 건전지 50개입",
       "affiliateUrl": "https://link.coupang.com/a/jwdXTN17vw",
       "naverUrl": "https://naver.me/GgUbkd1E",
       "naverMeta": {
@@ -765,20 +765,24 @@
         "rating": null,
         "reviewCount": 0,
         "match": "substitute",
-        "matchNote": "벡셀 AA 20개입 단품 없음 → 20개입×2개(40입) 대체 · 개당 약 523원",
+        "matchNote": "벡셀 AA 50알 단품 없음 → 20개입×2개(40입) 대체 · 개당 약 523원",
         "checkedAt": "2026-12-30"
       },
-      "checkedAt": "2026-12-16",
+      "checkedAt": "2027-01-01",
       "compare": {
         "per": "개",
-        "coupangQty": 20,
-        "coupangPack": "AA 20개입",
+        "coupangQty": 50,
+        "coupangPack": "AA 50알 (1개입×50개)",
         "naverQty": 40,
         "naverPack": "AA 20개입 × 2개 (40입)",
         "sameProduct": true,
-        "note": "묶음 차이: AA 20개입 ↔ 20개입×2개(40입)"
+        "note": "묶음 차이: AA 50알 ↔ 20개입×2개(40입)"
       },
-      "priceVerified": false
+      "priceVerified": true,
+      "unitPrice": {
+        "count": 50
+      },
+      "priceSource": "내시간에(naesigane.co.kr) 2027-01-01 11:59 · 4uprice.com · 바라두르 · 다나와 대조 (쿠팡 4737370566 · 1개입×50개 옵션)"
     },
     {
       "id": "living-tape-cleaner",
@@ -892,17 +896,20 @@
       "id": "yearend-calendar",
       "category": "yearend",
       "order": 3,
-      "name": "2027년 대형 벽걸이 달력 49.5x71cm 2절 숫자 카렌다",
-      "point": "49.5×71cm 2절 2027년 달력",
-      "badge": "",
+      "name": "2027년 벽걸이 음력 윤전 큰글씨 달력, 1개",
+      "point": "495×720mm 벽걸이 음력 윤전 큰글씨 달력 · 리뷰 433 · 로켓배송",
+      "badge": "리뷰 433",
       "emoji": "📅",
-      "price": 5790,
-      "priceNote": "",
+      "price": 8900,
+      "priceNote": "1/1 실측 8,900원 · 1,000원 할인 시 7,900원 · 로켓배송",
       "sourceRank": "쿠팡 문구/오피스 4위",
-      "searchKeyword": "2027년 대형 벽걸이 달력 2절",
+      "searchKeyword": "2027년 벽걸이 음력 윤전 큰글씨 달력",
       "affiliateUrl": "https://link.coupang.com/a/jwek1xpaHQ",
-      "checkedAt": "2026-12-16",
-      "priceVerified": false
+      "checkedAt": "2027-01-01",
+      "priceVerified": true,
+      "listPrice": 12000,
+      "discount": 26,
+      "priceSource": "salttae.kr · lowestprice.kr · 4uprice.com · bestguide.kr (2027-01-01) · 쿠팡 상품페이지 8551691135-24761902001 (1,000원 할인가 7,900원)"
     },
     {
       "id": "grocery-samho-eomuk",

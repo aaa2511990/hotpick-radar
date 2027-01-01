@@ -465,14 +465,28 @@ test("items.json — 29종 · 쿠팡 링크 29/29 유일 · 2026-12-28 교정 �
     assert.ok(String(itemById[id].priceSource).includes(source), `${id} 출처`);
   }
 
-  // 가격 미확인 2종 — 단축링크가 카드와 다른 상품으로 연결돼 이전 참고가 + '쿠팡에서 가격 확인' 배지
-  for (const id of ["living-battery", "yearend-calendar"]) {
-    assert.equal(itemById[id].priceVerified, false, `${id} 미확인 표시`);
-    assert.equal(itemById[id].checkedAt, "2026-12-16", `${id} 확인일은 억지로 바꾸지 않음`);
-    assert.equal(itemById[id].badge, "", `${id} 옛 순위 배지 제거`);
-  }
-  assert.ok(!itemsJson.items.some((it) => it.checkedAt <= "2026-12-16" && it.priceVerified !== false), "12/16 이하 확인일이 남은 가격 확인 상품 0");
-  assert.ok(itemsJson.priceBasis.includes("쿠팡에서 가격 확인") && !itemsJson.priceBasis.includes("2026-11-03"), "priceBasis 갱신");
+  // 2027-01-01 링크-상품 불일치 2종 동기화 — 단축링크가 실제로 여는 쿠팡 상품(4737370566·8551691135) 기준
+  const battery = itemById["living-battery"];
+  assert.equal(battery.name, "벡셀 알카라인 AA 건전지 50개입");
+  assert.equal(battery.price, 15970);
+  assert.equal(battery.checkedAt, "2027-01-01");
+  assert.equal(battery.priceVerified, true);
+  assert.equal(battery.affiliateUrl, "https://link.coupang.com/a/jwdXTN17vw", "단축링크 원형 유지");
+  assert.equal(battery.unitPrice.count, 50);
+  assert.equal(battery.compare.coupangQty, 50);
+  assert.equal(battery.compare.naverQty, 40);
+  assert.ok(String(battery.priceSource).includes("naesigane.co.kr"), "벡셀 AA 출처");
+  const calendar = itemById["yearend-calendar"];
+  assert.equal(calendar.name, "2027년 벽걸이 음력 윤전 큰글씨 달력, 1개");
+  assert.equal(calendar.price, 8900);
+  assert.equal(calendar.checkedAt, "2027-01-01");
+  assert.equal(calendar.priceVerified, true);
+  assert.equal(calendar.affiliateUrl, "https://link.coupang.com/a/jwek1xpaHQ", "단축링크 원형 유지");
+  assert.ok(String(calendar.priceSource).includes("salttae.kr"), "달력 출처");
+  assert.ok(!itemsJson.items.some((it) => it.checkedAt <= "2026-12-16"), "12/16 이하 확인일 상품 0");
+  assert.ok(itemsJson.items.every((it) => it.priceVerified !== false), "가격 미확인 상품 0");
+  assert.ok(itemsJson.priceBasis.includes("2027-01-01") && !itemsJson.priceBasis.includes("미확인") && !itemsJson.priceBasis.includes("2026-11-03"), "priceBasis 갱신");
+  assert.equal(itemsJson.updatedAt, "2027-01-01");
 
   // 조합 라벨·이유도 바뀐 이름·수량과 맞췄는지
   const stock = comboById["stock-up"];

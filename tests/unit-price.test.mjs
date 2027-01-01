@@ -58,8 +58,8 @@ test("듀얼 링크 6종 — items.json 명시 규격으로만 단위가격을 �
   expect("grocery-shin-ramen", "naver", "네이버 유리 · 3% 저렴", 22180 / 30, 28790 / 40);
   // 설탕 15kg 동일 규격: 1kg당 1,480원 vs 1,860원 → 쿠팡 20% 저렴
   expect("grocery-sugar", "coupang", "쿠팡 유리 · 20% 저렴", 1480, 1860);
-  // 벡셀 AA: 쿠팡 상품명·설명에 '20개입' 명시 → 개당 393원 vs 523원 → 쿠팡 25% 저렴
-  expect("living-battery", "coupang", "쿠팡 유리 · 25% 저렴", 7850 / 20, 20900 / 40);
+  // 벡셀 AA: 단축링크 상품(쿠팡 4737370566) 1개입×50개 15,970원 → 개당 319원 vs 523원 → 쿠팡 39% 저렴
+  expect("living-battery", "coupang", "쿠팡 유리 · 39% 저렴", 15970 / 50, 20900 / 40);
 
   // 대체 상품 표시: 커피믹스만 브랜드가 다름
   assert.equal(buildComparison(itemById["grocery-coffee-mix"]).sameProduct, false);
