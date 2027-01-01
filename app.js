@@ -23,14 +23,14 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
     "winter-hotpack": "100g 포켓용 핫팩 · 로켓배송",
     "winter-electric-blanket": "탄소열선 고급 전기요 · 로켓배송",
     "living-kitchen-towel": "천연펄프 2겹 키친타월 150매",
-    "living-battery": "AA 알카라인 건전지 50알 · ★4.5 리뷰 3,291 · 판매자 배송",
+    "living-battery": "AA 알카라인 50알 · ★4.5 · 판매자 배송",
     "living-tape-cleaner": "테이프 클리너 리필 16cm×12m",
     "appliance-kettle": "키친아트 솔리드 전기주전자",
     "appliance-lint-remover": "니트·코트 보풀 제거기 · 로켓배송",
     "appliance-multitap": "16A 고용량 4구 + 안전커버",
     "yearend-creatine": "저스트 크레아틴 · 1월 운동 준비",
     "yearend-protein": "단백질 보충 · 고소한맛",
-    "yearend-calendar": "495×720mm 벽걸이 음력 윤전 큰글씨 달력 · 로켓배송"
+    "yearend-calendar": "음력 윤전 큰글씨 벽걸이 달력"
   };
   /* 카드 안내줄 — 12/31·1/1 실측(공개 가격추적 사이트) 기준. 미확인 상품(priceVerified:false)은 빈 문자열로 안내줄을 띄우지 않는다 */
   var SIGNAL = {
@@ -45,7 +45,7 @@ import { parseDeepLinkId, targetElementId, checkDateLabel, headerDateBadge, mmdd
     "appliance-multitap": "90일 관측 중 최저가",
     "yearend-creatine": "평소보다 12% 쌈 · 추적 최저 23,900원",
     "yearend-protein": "추적 최저 35,060원 · 30일 40,770원",
-    "yearend-calendar": "1/1 실측 8,900원 · 1,000원 할인 시 7,900원",
+    "yearend-calendar": "1,000원 할인 시 7,900원",
     "grocery-pepsi-zero": "품절 상태 · 최근 90일 최저 14,350원"
   };
   var UNVERIFIED_LABEL = "쿠팡에서 가격 확인";
