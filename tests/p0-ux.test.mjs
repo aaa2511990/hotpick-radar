@@ -154,8 +154,8 @@ const itemCards = Object.fromEntries(cards.map((li) => [li.id, li]));
 const pickCardsById = Object.fromEntries(pickCards.map((li) => [li.id, li]));
 const flat = (n) => n.descendants();
 
-test("렌더 결과 — 쿠팡 29장·네이버 픽 8장 모두 item-<id> 착지 id를 가진다", () => {
-  assert.equal(cards.length, 29);
+test("렌더 결과 — 쿠팡 30장·네이버 픽 8장 모두 item-<id> 착지 id를 가진다", () => {
+  assert.equal(cards.length, 30);
   assert.equal(pickCards.length, 8);
   for (const it of itemsJson.items) assert.ok(itemCards["item-" + it.id], `쿠팡 카드 id ${it.id}`);
   for (const p of itemsJson.naver.picks) assert.ok(pickCardsById["item-" + p.id], `네이버 픽 카드 id ${p.id}`);
@@ -202,7 +202,7 @@ test("고지문 원문이 각 구매 버튼 '바로 위'에 붙는다 (쿠팡·�
       assert.equal(box.children[j].href.startsWith("https://naver.me/"), true);
     }
   }
-  assert.equal(coupangChecked, 29);
+  assert.equal(coupangChecked, 30);
   assert.equal(naverChecked, 6, "듀얼 링크 6종 네이버 버튼 위 고지문");
 
   for (const li of pickCards) {
@@ -394,8 +394,36 @@ test("신규 반려동물 상품 카드 — 실물 사진 썸네일 · 단위가
   assert.ok(cta.rel.includes("sponsored"));
 });
 
+test("신규 추억의 핫도그 카드(30번째) — 실제 링크·가격·단위가격·확인일", () => {
+  const it = itemsJson.items.find((x) => x.id === "grocery-hotdog");
+  assert.ok(it, "grocery-hotdog 항목 있음");
+  assert.equal(it.category, "grocery");
+  assert.equal(it.order, 9);
+
+  const li = itemCards["item-grocery-hotdog"];
+  assert.ok(li, "grocery-hotdog 카드 렌더");
+  const cta = flat(li).find((c) => c.classList.contains("cta"));
+  assert.equal(cta.href, "https://link.coupang.com/a/jW0cnoCGtg");
+  assert.ok(cta.rel.includes("sponsored"));
+
+  const price = flat(li).find((n) => n.classList.contains("price"));
+  assert.ok(price.innerHTML.includes("9,990"), "가격 9,990원 렌더");
+  const label = flat(li).find((n) => n.classList.contains("price-label"));
+  assert.equal(label.textContent, "확인가");
+  const cd = flat(li).find((n) => n.classList.contains("check-date"));
+  assert.equal(cd.textContent, "1/1 확인");
+  assert.equal(cd.classList.contains("check-date--unverified"), false);
+
+  // 80g×10개 = 800g · 9,990원 → 개당 약 999원 · 100g당 약 1,249원
+  const unit = flat(li).find((n) => n.classList.contains("unit-price"));
+  assert.ok(unit, "핫도그 .unit-price 렌더");
+  assert.equal(unit.textContent, "개당 약 999원 · 100g당 약 1,249원");
+  // 단일 쿠팡 링크 → 비교 바 없음
+  assert.equal(flat(li).find((n) => n.classList.contains("compare")), undefined, "핫도그 비교 바 없음");
+});
+
 test("신규 차량·한파 3종 + 홈플래닛 가습기 링크 갱신 — 카드 렌더·단위가격 · 중복 카드 없음", () => {
-  assert.equal(itemsJson.items.length, 29);
+  assert.equal(itemsJson.items.length, 30);
   const expected = {
     "winter-frost-cover": { url: "https://link.coupang.com/a/jVUZLIycAS", price: 7590, name: "탐사 차량용 성에방지 커버" },
     "winter-ice-scraper": { url: "https://link.coupang.com/a/jVU157gC5I", price: 6790, name: "엑스핏 차량용 성에제거기" },

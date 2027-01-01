@@ -377,12 +377,12 @@ test("KST 날짜 경계와 입력 정규화 함수", () => {
 });
 
 /* ────────────────────────────── 8. items.json 교정 검증 ────────────────────────────── */
-test("items.json — 29종 · 쿠팡 링크 29/29 유일 · 2026-12-28 교정 매핑 + 12-31 반려동물 1종·차량/한파 3종", () => {
-  assert.equal(itemsJson.items.length, 29);
+test("items.json — 30종 · 쿠팡 링크 30/30 유일 · 2026-12-28 교정 매핑 + 12-31 반려동물 1종·차량/한파 3종 + 2027-01-01 추억의 핫도그", () => {
+  assert.equal(itemsJson.items.length, 30);
   const urls = itemsJson.items.map((it) => it.affiliateUrl);
   assert.ok(urls.every((u) => typeof u === "string" && u.startsWith("https://link.coupang.com/a/")));
-  assert.equal(new Set(urls).size, 29, "중복 링크 0");
-  assert.equal(new Set(itemsJson.items.map((it) => it.name)).size, 29, "중복 상품명 0 (가습기 카드 1장만)");
+  assert.equal(new Set(urls).size, 30, "중복 링크 0");
+  assert.equal(new Set(itemsJson.items.map((it) => it.name)).size, 30, "중복 상품명 0 (가습기 카드 1장만)");
 
   const short = (id) => itemById[id].affiliateUrl.split("/").pop();
   // newyear 5종 역순 교정
@@ -407,6 +407,20 @@ test("items.json — 29종 · 쿠팡 링크 29/29 유일 · 2026-12-28 교정 �
   assert.equal(short("winter-frost-cover"), "jVUZLIycAS");
   assert.equal(short("winter-ice-scraper"), "jVU157gC5I");
   assert.equal(short("winter-washer-fluid"), "jVU4brPawe");
+  // 2027-01-01 신규 30번째 상품 — 추억의 핫도그 (대표 제공 단축링크 그대로)
+  assert.equal(short("grocery-hotdog"), "jW0cnoCGtg");
+  assert.equal(itemById["grocery-hotdog"].affiliateUrl, "https://link.coupang.com/a/jW0cnoCGtg");
+  assert.equal(itemById["grocery-hotdog"].category, "grocery");
+  assert.equal(itemById["grocery-hotdog"].order, 9);
+  assert.equal(itemById["grocery-hotdog"].name, "우양 추억의 핫도그 (냉동), 80g, 2개, 5개입");
+  assert.equal(itemById["grocery-hotdog"].price, 9990);
+  assert.equal(itemById["grocery-hotdog"].checkedAt, "2027-01-01");
+  assert.equal(itemById["grocery-hotdog"].priceVerified, true);
+  assert.equal(itemById["grocery-hotdog"].unitPrice.count, 10);
+  assert.equal(itemById["grocery-hotdog"].unitPrice.gramsEach, 80);
+  assert.equal(itemById["grocery-hotdog"].unitPrice.perGrams, 100);
+  assert.ok(String(itemById["grocery-hotdog"].priceSource).includes("lowchart.com"), "핫도그 출처");
+  assert.equal(itemById["grocery-hotdog"].naverUrl, undefined, "네이버 링크 없음(듀얼 비교 대상 아님)");
   // 2026-12-31 홈플래닛 가습기: 기존 링크(jwdLiw8C28) → 대표 제공 새 링크로 교체 (같은 상품, 카드 1장)
   assert.equal(short("winter-humidifier"), "jVU5St4kWi");
   assert.ok(!urls.some((u) => u.endsWith("/jwdLiw8C28")), "가습기 옛 링크 제거");

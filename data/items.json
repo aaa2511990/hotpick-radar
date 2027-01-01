@@ -2,7 +2,7 @@
   "siteName": "HotPick Radar",
   "tagline": "오늘의 인기템",
   "updatedAt": "2027-01-01",
-  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 12종 · 2026-12-31 추가 4종(탐사 고양이 간식, 로켓배송 웹 확인가 · 차량·한파 3종, 대표 제공 링크 확인가) · 2026-12-31 실측 갱신 10종(공개 가격추적 사이트 thetiming.kr·dealpan.kr·바닥가·salttae.kr, 단축링크→쿠팡 상품번호 대조) · 펩시제로: 2026-12-30 03:59 확인 18,300원(품절) · 2027-01-01 링크 상품 기준 동기화 2종(벡셀 AA → 쿠팡 4737370566 1개입×50개 15,970원 · 2027년 달력 → 쿠팡 8551691135 2027년 벽걸이 음력 윤전 큰글씨 달력 8,900원, 1,000원 할인 시 7,900원)",
+  "priceBasis": "2026-12-28 대표 확인가(lowchart.com·쿠팡 단축 링크) 12종 · 2026-12-31 추가 4종(탐사 고양이 간식, 로켓배송 웹 확인가 · 차량·한파 3종, 대표 제공 링크 확인가) · 2026-12-31 실측 갱신 10종(공개 가격추적 사이트 thetiming.kr·dealpan.kr·바닥가·salttae.kr, 단축링크→쿠팡 상품번호 대조) · 펩시제로: 2026-12-30 03:59 확인 18,300원(품절) · 2027-01-01 링크 상품 기준 동기화 2종(벡셀 AA → 쿠팡 4737370566 1개입×50개 15,970원 · 2027년 달력 → 쿠팡 8551691135 2027년 벽걸이 음력 윤전 큰글씨 달력 8,900원, 1,000원 할인 시 7,900원) · 2027-01-01 신규 1종(추억의 핫도그 = 우양 추억의 핫도그 (냉동) 80g×5개입×2개 9,990원, lowchart.com·honeydeal.ai 1/1 실측, 단축링크→쿠팡 8584800667·itemId 24892924854 대조)",
   "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
   "naver": {
     "updatedAt": "2026-12-30",
@@ -956,6 +956,28 @@
       "affiliateUrl": "https://link.coupang.com/a/jQLGJWNIw8",
       "checkedAt": "2026-12-30",
       "priceSource": "pricelog.io · goodbuy.im (2026-12-30 03:59)",
+      "priceVerified": true
+    },
+    {
+      "id": "grocery-hotdog",
+      "category": "grocery",
+      "order": 9,
+      "name": "우양 추억의 핫도그 (냉동), 80g, 2개, 5개입",
+      "point": "80g 핫도그 10개 · ★4.5 · 로켓프레시",
+      "badge": "리뷰 159",
+      "emoji": "🌭",
+      "price": 9990,
+      "priceNote": "1/1 실측 9,990원 · 역대 최저 4,130원",
+      "sourceRank": "대표 직접 선정 (2027-01-01) · 쿠팡 로켓프레시",
+      "searchKeyword": "우양 추억의 핫도그 냉동 80g 5개입",
+      "affiliateUrl": "https://link.coupang.com/a/jW0cnoCGtg",
+      "unitPrice": {
+        "count": 10,
+        "gramsEach": 80,
+        "perGrams": 100
+      },
+      "checkedAt": "2027-01-01",
+      "priceSource": "lowchart.com 2027-01-01 9,990원 · honeydeal.ai 1/1 9,990원 · timing.im 4.5(리뷰 159) 대조 (쿠팡 8584800667 · itemId 24892924854 2개·5개입)",
       "priceVerified": true
     }
   ]
